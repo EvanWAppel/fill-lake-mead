@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Fill Lake Mead</title>
+<meta name="claude:search" content="An interactive what-if simulator with three ways to fill Lake Mead: rain on Las Vegas or the Colorado River basin, a desalination pipeline from the Pacific with a choice of power plants, or floodwater borrowed from past American floods between any two dates. Press the button to watch the reservoir rise, with rough costs, deaths and environmental impact. Teal page with an illustrated desert scene; a flood and water-supply calculator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:dark;--deep:#06343b;--mid:#0a4a53;--line:#3b7c84;--ink:#f3fbfa;--soft:#b9dcdc;--hot:#ff6a45;--water:#1fa9b5}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--deep);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(22px,3vw,30px);margin-bottom:12px}h3{font-size:16px;margin:0 0 4px}
+p{margin:0 0 12px;max-width:68ch}a{color:#8fe6ea}
+.band{padding:clamp(24px,3.5vw,48px) max(16px,calc((100% - 1200px)/2))}
+.stage{position:relative;background:linear-gradient(#4b4a63,#9a6a72 55%,#f0a27c);overflow:hidden}
+.top{position:relative;z-index:2;padding:22px max(16px,calc((100% - 1200px)/2)) 0;color:#fff}
+.top p{margin:6px 0 0;max-width:56ch}
+.scenes{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);position:relative}
+.scenes svg{display:block;width:100%;height:clamp(250px,38vw,380px)}
+.scenes text{font:600 13px Figtree,sans-serif;fill:#fff;paint-order:stroke;stroke:#06343b;stroke-width:3px;stroke-linejoin:round}
+.rain{position:absolute;inset:-120px 0 0;opacity:0;transition:opacity .6s;pointer-events:none;z-index:1;background:repeating-linear-gradient(98deg,transparent 0 13px,#ffffff55 13px 14px,transparent 14px 31px);-webkit-mask:repeating-linear-gradient(#000 0 22px,transparent 22px 60px);mask:repeating-linear-gradient(#000 0 22px,transparent 22px 60px)}
+.on .rain{opacity:1;animation:fall .35s linear infinite}@keyframes fall{to{transform:translate(-8px,60px)}}
+.panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+fieldset{border:0;margin:0 0 18px;padding:0}legend,.lab{font-weight:800;padding:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.seg label{position:relative;border:2px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;line-height:1.3}
+.seg input{position:absolute;opacity:0}.seg label:has(:checked){background:var(--ink);color:#06343b;border-color:var(--ink)}
+.seg label:has(:focus-visible),button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #ffd9cc;outline-offset:3px}
+.seg small{display:block;font-size:13px}
+.row{margin-bottom:16px}.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.head output{font-weight:800}
+.head input{width:120px;height:44px;font:800 16px Figtree,sans-serif;text-align:right;padding:0 10px;color:var(--ink);background:var(--mid);border:2px solid var(--line);border-radius:8px}
+.note{font-size:14px;color:var(--soft);margin:0}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:var(--line)}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:var(--ink);border:5px solid var(--hot)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--ink);border:5px solid var(--hot)}
+button{font:800 16px Figtree,sans-serif;min-height:44px;border-radius:10px;border:2px solid var(--line);background:none;color:var(--ink);padding:8px 16px;cursor:pointer}
+#go{width:100%;background:var(--hot);border-color:var(--hot);color:#2a0b02;font:400 24px "Bowlby One",Impact,sans-serif;min-height:64px}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:18px}
+.nums .big{font-size:clamp(20px,2.2vw,28px)}.nums span{font-size:14px;color:var(--soft);display:block;line-height:1.35;margin-top:4px}
+#say{font-size:clamp(20px,2.4vw,26px);line-height:1.2;font-weight:800;min-height:2.4em;margin-bottom:12px;max-width:none}
+#log{list-style:none;margin:0;padding:0}#log li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+#log b{color:var(--soft);font-weight:600;font-size:14px;line-height:24px}
+[hidden]{display:none!important}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--mid)}
+nav a{padding:14px 8px;text-align:center;font-weight:800;color:var(--ink);text-decoration:none;min-height:52px;line-height:1.25;border-bottom:5px solid transparent}
+nav a[aria-current=true]{background:var(--deep);border-color:var(--hot)}nav a:focus-visible{outline:3px solid #ffd9cc;outline-offset:-4px}
+.tank{display:grid;grid-template-columns:minmax(0,130px) minmax(0,1fr) 48px;gap:10px;align-items:center;font-size:14px;margin:4px 0}
+.tank i{display:block;height:14px;border-radius:3px;background:var(--mid);overflow:hidden}.tank i::before{content:"";display:block;height:100%;width:var(--p);background:var(--water)}.tank b{text-align:right}
+#ups{margin-bottom:16px}
+.pick{display:grid;gap:6px;margin-top:8px}.pick label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;border:2px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer;position:relative;line-height:1.3}
+.pick input{position:absolute;opacity:0}.pick label:has(:checked){background:var(--ink);color:#06343b;border-color:var(--ink)}.pick label:has(:focus-visible){outline:3px solid #ffd9cc;outline-offset:3px}
+.dates{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 10px}.dates input{width:100%;height:46px;font:600 16px Figtree,sans-serif;color:var(--ink);background:var(--mid);border:2px solid var(--line);border-radius:8px;padding:0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600}.chk input{width:22px;height:22px;accent-color:var(--hot)}
+table{border-collapse:collapse;width:100%}th,td{text-align:right;padding:9px 8px;border-top:1px solid var(--line)}th:first-child,td:first-child{text-align:left}th{font-size:14px;color:var(--soft)}.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:20px clamp(20px,3vw,40px)}.cmp div{border-top:3px solid var(--water);padding-top:10px}.cmp .big{font-size:clamp(22px,2.4vw,30px);display:block;margin-bottom:4px}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.map{position:relative;overflow:hidden;border-radius:6px}.map canvas{display:block;width:100%;height:auto;cursor:crosshair}
+.map span{position:absolute;transform:translate(-50%,-50%);font-size:13px;line-height:1.1;font-weight:800;color:#fff;text-shadow:0 0 3px #1a0d08,0 0 3px #1a0d08,0 0 5px #1a0d08;pointer-events:none;text-align:center;white-space:nowrap}
+#tip{position:absolute;right:8px;top:8px;background:var(--deep);padding:5px 10px;border-radius:6px;font-weight:800;font-size:14px;pointer-events:none}
+.key{display:grid;gap:6px;font-size:14px}.key div{display:flex;gap:10px;align-items:center}.key i{width:30px;height:16px;border-radius:3px}
+.spot{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:7px 0}
+.scroll{overflow-x:auto}td small{display:block;font-size:13px;font-weight:400;color:var(--soft)}#ptab td{white-space:nowrap}#ptab td:first-child{white-space:normal;min-width:110px}tr.sel{background:var(--deep);font-weight:800}
+.dmg{background:var(--mid)}
+.bar{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 90px;gap:12px;align-items:center;margin:8px 0}
+.bar i{display:block;height:22px;background:var(--hot);border-radius:3px;min-width:1px}.bar b{text-align:right}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px);margin-top:26px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+li{margin-bottom:6px}.two ul{padding-left:20px;margin:0}
+@media(max-width:1000px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.mapgrid,.panel,.two,.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.scenes{grid-template-columns:minmax(0,1fr)}#lake{height:190px}.bar{grid-template-columns:minmax(0,1fr) 80px}.bar span{grid-column:1/-1;margin-bottom:-8px}}
+@media(prefers-reduced-motion:reduce){.on .rain{animation:none}}
+</style></head><body>
+<header class="stage" id="stage"><div class="rain"></div>
+<div class="top"><h1>Fill Lake Mead</h1><p>The lake is 27% full and 19 million acre-feet short. Pick a way to fill it.</p></div>
+<div class="scenes"><svg id="city" role="img" aria-label="Picture of the chosen way to fill the lake"></svg><svg id="lake" role="img" aria-label="Lake Mead filling behind Hoover Dam"></svg></div></header>
+
+<main><nav aria-label="Ways to fill the lake"><a href="#rain">Make it rain</a><a href="#pipeline">Pump in the Pacific</a><a href="#floods">Borrow old floods</a></nav><section class="band panel">
+<form id="f"><div data-m="rain"><fieldset><legend>Where it rains</legend><div class="seg">
+<label><input type="radio" name="area" id="a-lv" value="lv" checked><strong>Las Vegas</strong><small>435 square miles of city</small></label>
+<label><input type="radio" name="area" id="a-basin" value="basin"><strong>The whole river basin</strong><small>The Rockies down to Hoover Dam, 171,700 square miles</small></label></div></fieldset>
+<div class="row"><div class="head"><label class="lab" for="rain">Total rain, in inches</label><input id="rainN" type="number" min="0.1" max="20000" step="any" inputmode="decimal" aria-label="Total rain in inches, typed"></div>
+<input id="rain" type="range" min="0" max="1000"><div class="head"><p class="note" id="rainNote"></p><button type="button" id="enough">Use just enough</button></div></div>
+<div class="row"><div class="head"><label class="lab" for="dur">Rains nonstop for</label><output id="durO"></output></div><input id="dur" type="range" min="0" max="15"><p class="note" id="durNote"></p></div>
+<div class="row"><div class="head"><label class="lab" for="loss">Soaks in or evaporates</label><output id="lossO"></output></div><input id="loss" type="range" min="0" max="95"></div>
+</div>
+<div data-m="pipeline" hidden><div class="row"><div class="head"><label class="lab" for="years">Fill it in</label><output id="yearsO"></output></div><input id="years" type="range" min="1" max="50"><p class="note" id="yearsNote"></p></div>
+<fieldset><legend>Power it with</legend><div class="pick" id="power"></div></fieldset></div>
+<div data-m="floods" hidden><span class="lab">Collect floodwater between</span><div class="dates"><input id="from" type="date" min="1913-01-01" max="2026-12-22" aria-label="Start date"><input id="to" type="date" min="1913-01-01" max="2026-12-22" aria-label="End date"></div><div class="chips" id="chips"></div>
+<label class="chk"><input type="checkbox" id="useR">Lower Mississippi floods</label>
+<div class="row"><div class="head"><label class="lab" for="skim">Take from the river while it floods</label><output id="skimO"></output></div><input id="skim" type="range" min="1" max="20"><p class="note">250,000 cubic feet per second is what the Bonnet Carré Spillway near New Orleans can divert.</p></div>
+<label class="chk"><input type="checkbox" id="useS">Rain from record storms</label>
+<div class="row"><div class="head"><label class="lab" for="grab">Share of the storm rain you catch</label><output id="grabO"></output></div><input id="grab" type="range" min="1" max="100"></div></div>
+<button id="go" type="submit">Fill the lake!</button></form>
+<div><div class="nums" id="nums"></div><div id="ups"></div><p id="say" aria-live="polite"></p><ol id="log"></ol></div>
+</section>
+
+<section class="band" style="padding-top:0"><h2>How big is that?</h2><div class="cmp" id="cmp"></div><p class="note" style="margin-top:16px">An acre-foot is 325,851 gallons, enough to cover a football field about 9 inches deep.</p></section>
+<section class="dmg" data-m="rain" id="mapsec"><div class="band"><h2 id="mapT"></h2><div class="mapgrid"><div class="map" id="map"><canvas id="cv" role="img" aria-label="Map of flood depth"></canvas><div id="mapL"></div><output id="tip" hidden></output></div>
+<div><div class="key" id="key"></div><h3 id="spotT" style="margin-top:20px"></h3><div id="spots"></div><p class="note" id="mapN" style="margin-top:14px"></p></div></div></div></section>
+<section data-m="rain"><div class="band"><h2>What the damage estimate counts</h2><p id="dNote"></p><div id="bars"></div>
+<div class="cols">
+<div><h3>Buildings and contents</h3><p class="note">Clark County's buildings are worth about $298 billion on the 2026–27 tax roll. Army Corps of Engineers curves turn water depth into a percentage lost, treating everything as a one-story house with its floor 1 foot up. Water under 6 inches deep does no harm here. Each part of the city gets the depth the map shows there, with property spread evenly.</p></div>
+<div><div class="head"><label class="lab" for="drain">City drains away</label><output id="drainO"></output></div><input id="drain" type="range" min="0" max="50"><p class="note">An assumption for storm drains and channels. In July 1999, 1 to 1.5 inches in about an hour was enough to flood much of the valley. Rain beyond this rate runs over the streets.</p></div>
+<div><div class="head"><label class="lab" for="down">Shut down per foot of water</label><output id="downO"></output></div><input id="down" type="range" min="0" max="30"><p class="note">An assumption, capped at 24 months. It is multiplied by metro Las Vegas output of $178 billion a year (2023).</p></div>
+<div><div class="head"><label class="lab" for="flood">Basin property near rivers</label><output id="floodO"></output></div><input id="flood" type="range" min="0" max="50"><p class="note">An assumption, used only for the whole basin. This share is hit when rivers leave their banks.</p></div>
+<div><div class="head"><label class="lab" for="evac">People who get out in time</label><output id="evacO"></output></div><input id="evac" type="range" min="0" max="100"><p class="note">An assumption. Las Vegas has 2.3 million people, so 80% leaves about 460,000 behind.</p><label class="chk"><input type="checkbox" id="dutch">Use the harsher Dutch curve</label></div>
+<div><h3>Loss of life</h3><p class="note">Deaths among those who stay rise with depth, following a curve fitted to New Orleans after Hurricane Katrina. The Dutch curve is far deadlier in deep water: by about 36 feet it assumes everyone who stayed has died. Both are stretched well past the depths they were built on. Each death is counted at $14.2 million, the US Department of Transportation's value for a life saved.</p></div>
+<div><div class="head"><label class="lab" for="uneven">How uneven the rain is</label><output id="unevenO"></output></div><input id="uneven" type="range" min="0" max="100"><p class="note" id="unevenN"></p></div>
+<div><div class="head"><label class="lab" for="soak">Soaking damage</label><output id="soakO"></output></div><input id="soak" type="range" min="0" max="100"><p class="note">An assumption for leaking roofs, mold and shifting soil, even where no flood reaches. It is a share of building value lost for every 100 inches of rain after the first 50, up to half.</p></div>
+<div><h3>River flooding</h3><p class="note">In basin mode, each river gets the runoff from the land above it, traced from elevation data. Depth grows once flow passes a level scaled from the 1921 flood at Lees Ferry. That depth formula is a rough guess, and it ignores what the reservoirs would hold back.</p></div>
+<div><h3>Basin property</h3><p class="note">About 1.3 million more people are assumed to live above the dam outside Clark County, with the same building value and output per person as Las Vegas.</p></div>
+</div></div></section>
+
+<section class="dmg" data-m="pipeline" hidden><div class="band"><h2>What the pipeline costs</h2><p id="pNote"></p><div id="pBars"></div>
+<div class="cols"><div><div class="head"><label class="lab" for="mile">Pipe cost per mile</label><output id="mileO"></output></div><input id="mile" type="range" min="20" max="250" step="1"><p class="note">For each pipe carrying 500,000 acre-feet a year. The default comes from a University of Utah study of a Pacific pipeline to the Great Salt Lake: over $100 billion for about 750 miles.</p></div>
+<div><div class="head"><label class="lab" for="head">Pumping height</label><output id="headO"></output></div><input id="head" type="range" min="1300" max="7000" step="100"><p class="note">An assumption. A full Lake Mead sits about 1,220 feet up; the rest is mountains and friction over an assumed 300-mile route. Pumps are 80% efficient.</p></div>
+<div><h3>Desalination</h3><p class="note">Scaled from Carlsbad, California: $1 billion for 50 million gallons a day, using 3.6 kilowatt-hours per cubic meter. Other running costs are assumed at $500 an acre-foot.</p></div></div>
+<h2 style="margin-top:36px">Power options for this pipeline</h2><div class="scroll"><table><thead><tr><th>Source</th><th>Land, desalination only</th><th>Land, with pumping</th><th>To build</th><th>Plant size</th><th>Lifetime CO₂</th></tr></thead><tbody id="ptab"></tbody></table></div><p class="note" style="margin-top:12px">Land uses median figures per unit of electricity. Most of the gas land is wells, roads and pipelines, not the plant itself. Battery and carbon-capture equipment is not counted separately. Wind counts the whole wind farm; turbines and roads alone take about 1% of that. Faster filling needs more land.</p><p id="pEnv" style="margin-top:16px"></p><p id="brine"></p></div></section>
+<section class="dmg" data-m="floods" hidden><div class="band"><h2>What was in your window</h2><p id="fNote"></p><div id="fBars"></div></div></section>
+<section class="band two"><div><h2>What it leaves out</h2>
+<ul data-m="rain"><li>Roads, utilities, cars and evacuation costs.</li><li>Buildings, streets and storm channels. The map only knows the shape of the ground, in squares about 400 feet wide, so it misses small washes and basins. Quarries show up as deep ponds. The city outline is approximate, widened from an older map to match the Census area.</li><li>Erosion. Fast water would cut new channels and undermine roads and buildings.</li><li>Smaller upstream reservoirs. Lake Powell, Flaming Gorge, Blue Mesa and Navajo fill before Lake Mead here; the rest are ignored.</li><li>Geography inside the basin. Rain below Lake Powell would really reach Lake Mead first, but filling everything takes the same total.</li><li>Time for the water to travel.</li></ul>
+<ul data-m="pipeline" hidden><li>Years of permits, lawsuits and construction. The clock starts when water flows.</li><li>Interest, land purchases, power lines and backup for windless or cloudy days.</li><li>Power plant upkeep, and fuel for anything but gas.</li><li>Where the brine goes, and changes in the lake. It is assumed to hold steady apart from the pipeline, though it lost about 584,000 acre-feet a year to evaporation when studied in 2010–12.</li></ul>
+<ul data-m="floods" hidden><li>Most floods. This is a short list with published figures: 21 long Mississippi floods at Baton Rouge and six record storms. Rivers such as the Columbia, Missouri and Red are missing.</li><li>Exact dates. Flood lengths are on record, but only 2017 and 2019 have confirmed start and end days. Others are placed in the months reported, or in spring when no month was given.</li><li>Flows. The river take is your setting, not a measurement.</li><li>The magic. Moving this water has no price here.</li></ul></div>
+<div><h2>Sources</h2><ul><li><a href="https://coloradorivermonitor.com/lake-mead-water-level">Lake Mead storage and capacity</a>: 7.11 of 26.12 million acre-feet, Dec 20, 2026</li><li>Comparisons: <a href="https://www.snwa.com/water-resources/where-water-comes-from/">Nevada's river share</a>, <a href="https://nps.gov/miss/riverfacts.htm">Mississippi flow</a>, <a href="https://en.wikipedia.org/wiki/Hurricane_Katrina">Hurricane Katrina</a>, <a href="https://www.aoml.noaa.gov/hrd/tcfaq/E21.html">Galveston 1900</a>, <a href="https://freeingenergy.com/math/us-interstate-highway-cost-investment-m187/">Interstate System cost</a>, <a href="https://www.usbr.gov/lc/region/pao/faq.html">Hoover Dam power</a>, <a href="https://epa.gov/ghgemissions/assumptions-and-references-household-carbon-footprint-calculator">home electricity</a>, <a href="https://www.epa.gov/greenvehicles/greenhouse-gas-emissions-typical-passenger-vehicle">car emissions</a>, <a href="https://healthweb-back.health.ny.gov/statistics/vital_statistics/2023/table02.htm">Manhattan's area</a></li></ul>
+<ul data-m="rain"><li><a href="https://reservoirbench.com/colorado-river/">Upstream reservoir levels</a>, Dec 21, 2026</li>
+<li>Las Vegas <a href="https://www.census.gov/programs-surveys/geography/guidance/geo-areas/urban-rural/2020-ua-facts.html">urban area</a> and <a href="https://censusreporter.org/profiles/40000US47995-las-vegas-henderson-nv-urbanized-area/">population</a>, Census</li>
+<li><a href="https://registry.opendata.aws/terrain-tiles/">Elevation data</a>, Terrain Tiles on AWS; <a href="https://www.weather.gov/media/wrh/online_publications/talite/talite0333.pdf">July 1999 flood</a>, NWS</li>
+<li><a href="https://pubs.usgs.gov/sir/2006/5043/table2.html">Drainage area below Hoover Dam</a>, USGS</li>
+<li><a href="https://www.clarkcountynv.gov/assets/documents/government/assessor/dec-26-27-total-county-fact-sheet-sec.pdf">Property values</a>, Clark County Assessor</li>
+<li><a href="https://planning.erdc.dren.mil/toolbox/library/EGMs/egm04-01.pdf">Depth-damage curves</a>, Army Corps EGM 04-01</li>
+<li><a href="https://knowledge.aidr.org.au/media/2333/wrl-approches-for-estimating-flood-fatalities-september-2016.pdf">Flood mortality curves</a>, Water Research Laboratory, and <a href="https://www.transportation.gov/office-policy/transportation-policy/revised-departmental-guidance-on-valuation-of-a-statistical-life-in-economic-analysis">value of a life</a>, US DOT</li>
+<li><a href="https://fred.stlouisfed.org/data/NGMP29820">Metro economic output</a>, FRED</li>
+<li><a href="https://www.weather.gov/owp/hdsc_world_record">World rainfall records</a> and <a href="https://www.weather.gov/vef/1991-2020Normals">Las Vegas normal rainfall</a>, NWS</li>
+<li><a href="https://pubs.usgs.gov/publication/pp1677">1921 Colorado River flood</a> and <a href="https://pubs.usgs.gov/sir/2018/5049/sir20185049.pdf">basin population</a>, USGS</li></ul>
+<ul data-m="pipeline" hidden><li><a href="https://en.wikipedia.org/wiki/Claude_%22Bud%22_Lewis_Carlsbad_Desalination_Plant">Carlsbad desalination plant</a></li><li><a href="https://d36oiwf74r1rap.cloudfront.net/wp-content/uploads/GSL-Options-Import.pdf">Pacific pipeline to the Great Salt Lake</a>, University of Utah</li>
+<li><a href="https://www.eia.gov/analysis/studies/powerplants/capitalcost/pdf/capital_cost_AEO2025.pdf">Power plant costs</a> and <a href="https://eia.gov/electricity/annual/html/epa_04_08_b.html">how often plants run</a>, EIA</li>
+<li><a href="https://en.wikipedia.org/wiki/Life-cycle_greenhouse_gas_emissions_of_energy_sources">Lifetime emissions</a>, IPCC 2014 medians; carbon capture from UNECE</li>
+<li><a href="https://escholarship.org/content/qt4zn1c2jn/qt4zn1c2jn.pdf?t=rx53r6">Land use of electricity</a>, median values</li>
+<li><a href="https://www.scientificamerican.com/article/slaking-the-worlds-thirst-with-seawater-dumps-toxic-brine-in-oceans/">Brine from desalination</a> and <a href="https://pubs.usgs.gov/publication/sir20135229">Lake Mead evaporation</a></li><li><a href="https://globaloilshock.com/en/data/natural-gas-prices/">Natural gas price</a>: $3.09 per million Btu, Dec 8, 2026</li></ul>
+<ul data-m="floods" hidden><li><a href="https://www.weather.gov/lix/ms_flood_history">Mississippi flood history</a>, NWS New Orleans: days above flood stage at Baton Rouge</li><li><a href="https://en.wikipedia.org/wiki/Bonnet_Carr%C3%A9_Spillway">Bonnet Carré Spillway</a></li>
+<li><a href="https://mrcc.purdue.edu/1913Flood/storms_wx/rainfall_hydro">1913 flood</a>, <a href="https://www.worldweatherattribution.org/louisiana-downpours-august-2016/">Louisiana 2016</a>, <a href="https://weather.com/storms/hurricane/news/2018-09-19-hurricane-florence-harvey-north-carolina">Harvey and Florence</a>, <a href="https://foxweather.com/weather-news/california-atmospheric-rivers-32-trillion-gallons-rain-water">California 2023</a>, <a href="https://fortune.com/2024/09/30/us-floods-40-trillion-gallons-rain-hurricane-helene-perfect-storms/">Helene 2024</a>: storm rain volumes</li></ul></div></section></main>
+<script src="terrain.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),NOW=7.108371e6,CAP=26.12e6,GAP=CAP-NOW,UPS=[['Lake Powell',6572560,.282],['Flaming Gorge',2311550,.617],['Blue Mesa',209991,.254],['Navajo',1514710,.893]].map(([n,v,p])=>({n,v,c:v/p})),UPGAP=UPS.reduce((a,u)=>a+u.c-u.v,0),POP={lv:2299189,basin:3.7e6},VSL=14.2e6,ACRES={lv:435.29*640,basin:171700*640};
+const BLD=104.286083825e9/.35,GDP=178.388e9,EXTRA=1.3/2.4;
+const ST=[0,13.4,23.3,32.1,40.1,47.1,53.2,58.6,63.2,67.2,70.5,73.2,75.4,77.2,78.5,79.5,80.2,80.7],CT=[0,8.1,13.3,17.9,22,25.7,28.8,31.5,33.8,35.7,37.2,38.4,39.2,39.7,40,40,40,40];
+const HRS=[1,3,6,12,24,48,72,120,168,336,720,1440,2160,4380,6570,8760],HN=['1 hour','3 hours','6 hours','12 hours','1 day','2 days','3 days','5 days','1 week','2 weeks','1 month','2 months','3 months','6 months','9 months','1 year'];
+const REC=[[1,15],[3,23.6],[6,32.7],[24,71.9],[48,98.1],[72,155],[120,196],[168,213],[360,240],[720,366],[1440,503],[2160,644],[4380,884],[8760,1042]];
+let S={mode:'rain',area:'lv',rain:600,dur:8,loss:10,drain:5,down:10,flood:10,evac:80,uneven:100,soak:20,dutch:false,years:10,power:'solar',mile:133,head:3000,from:'2016-01-01',to:'2019-12-31',useR:true,useS:true,skim:10,grab:25},frac=0,done=false,raf=0;
+const curve=(a,d)=>{if(d<=0)return 0;const i=Math.floor(d);return i>=a.length-1?a.at(-1)/100:(a[i]+(a[i+1]-a[i])*(d-i))/100};
+const sDam=d=>d>17?Math.min(1,.807+.193*(d-17)/13):curve(ST,d);
+const record=h=>{for(let i=1;i<REC.length;i++){const[a,x]=REC[i-1],[b,y]=REC[i];if(h<=b)return x*Math.pow(y/x,Math.log(h/a)/Math.log(b/a))}};
+const toFill=()=>GAP+(S.area==='basin'?UPGAP:0),need=()=>toFill()*12/ACRES[S.area]/(1-S.loss/100);
+const fromS=v=>.1*Math.pow(2e5,v/1000),toS=r=>1000*Math.log(r/.1)/Math.log(2e5);
+/* Average rate for the wettest T hours, given S.rain over D hours. Uneven rain is shaped like the world records. */
+const spell=(T,D)=>{T=Math.min(T,D);return S.rain/D*Math.pow(record(T)/T/(record(D)/D),S.uneven/100)};
+/* Depths over 48 equal slices of the city, from the terrain simulations in terrain.js */
+const slices=(i,j)=>{const I=TERRAIN.I,Q=TERRAIN.Q;if(i<=I[0])return Q[0][j].map(d=>d*Math.max(0,i)/I[0]);let k=1;while(k<I.length-1&&I[k]<i)k++;const f=Math.min(1,Math.log(i/I[k-1])/Math.log(I[k]/I[k-1]));return Q[k-1][j].map((d,n)=>d+(Q[k][j][n]-d)*f)};
+const LEES=111314,flow=(A,D,sc)=>{const Tc=Math.max(6,.75*Math.sqrt(A));return spell(Tc,D)*(1-S.loss/100)*A*645.33*Math.min(1,D/Tc)*sc},
+ bank=A=>1.7e5*Math.pow(A/LEES,.55),stage=(A,q)=>Math.max(0,20*(Math.pow(q/bank(A),.4)-1))*Math.pow(A/LEES,.12);
+const kill=(d,h)=>{const m=d*.3048;if(d<=0)return 0;if(!S.dutch){const z=(Math.log(m)-5.2)/2,k=1/(1+.2316419*Math.abs(z)),q=.3989423*Math.exp(-(z**2)/2)*k*(.3193815+k*(-.3565638+k*(1.781478+k*(-1.821256+k*1.330274))));return z>0?1-q:q}return Math.min(1,m/h>=1?9.18e-4*Math.exp(1.52*m):1.41e-3*Math.exp(.59*m))};
+function model(t){
+ const h=HRS[S.dur],basin=S.area==='basin',keep=1-S.loss/100,af=S.rain*keep*t/12*ACRES[S.area],sc=Math.min(1,t/.6),rise=Math.min(h,24)*sc||1;
+ /* in basin mode the whole 1,600 square mile valley watershed drains through the city */
+ const net=t?Math.max(0,spell(24,h)*keep*(basin?1600/435.29:1)*sc-S.drain/10):0,sl=slices(net,Math.min(S.dur,4));
+ const soak=Math.min(.5,S.soak/1000*Math.max(0,S.rain*t-50)/100);let b=0,c=0,o=0,dead=0;
+ const add=(d,w,bld,gdp,pop)=>{const wet=d<.5?0:d<1?(d-.5)*2:d;b+=w*bld*Math.max(sDam(wet),soak);c+=w*bld*curve(CT,wet);dead+=w*pop*kill(d,rise)*(1-S.evac/100);if(d>.5)o+=w*gdp/12*(h*t/730+Math.min(24,S.down/10*d))};
+ for(const d of sl)add(d,1/48,BLD,GDP,POP.lv);
+ const over=f=>sl.filter(d=>d>=f).length/48,low=sl[45];let depth=low,towns=[];const q=basin?flow(LEES,h,sc):0;
+ if(basin){const T=TERRAIN.towns,P=T.reduce((a,x)=>a+x[3],0),nr=S.flood/100;depth=0;towns=T.map(x=>{const d=stage(x[4],flow(x[4],h,sc)),w=x[3]/P;depth+=d*w;add(d,w*nr,BLD*EXTRA,GDP*EXTRA,1.3e6);add(0,w*(1-nr),BLD*EXTRA,0,0);return[x[2],d]})}
+ const up=basin?Math.min(UPGAP,af):0,l=dead*VSL;return{af,up,dead,l,vol:NOW+af-up,net,over,low,towns,depth,q,b,c,o,cost:b+c+o+l,h,rain:S.rain*t}}
+const num=(x,d=0)=>x.toLocaleString('en-US',{maximumFractionDigits:d});
+const inch=x=>num(x,x<10?2:x<100?1:0);
+const money=x=>x>=1e12?'$'+(x/1e12).toFixed(2)+'T':x>=1e9?'$'+num(x/1e9,x<1e10?1:0)+'B':x>=1e6?'$'+num(x/1e6)+'M':'$0';
+const feet=d=>d<=0?'0 ft':d<1?num(Math.max(d*12,.1),1)+' in':num(d,d<10?1:0)+' ft';
+const words=d=>d<1?feet(d).replace('in','inches'):num(d,d<10?1:0)+(num(d,d<10?1:0)==='1'?' foot':' feet');
+const span=h=>h<1?num(h*60)+' min':h<48?num(h,h<10?1:0)+' hr':h<1440?'Day '+Math.ceil(h/24-1e-9):'Month '+Math.ceil(h/730-1e-9);
+function events(){
+ const m=model(1),lv=S.area==='lv',e=[],at=(f,s)=>{if(f>0&&f<=1)e.push([f,s])};
+ const pct=p=>(CAP*p-NOW+(lv?0:UPGAP))/m.af,firstDepth=d=>{if(m.depth<d)return 2;let a=0,b=1;for(let i=0;i<30;i++){const c=(a+b)/2;model(c).depth<d?a=c:b=c}return b};
+ if(lv){at(4.18/S.rain,'A normal year of Las Vegas rain has already fallen.');
+  at(firstDepth(1),'The lowest neighborhoods are a foot deep. Small cars start to float away.');
+  at(firstDepth(3),'Water is waist-deep in the lowest neighborhoods.');
+  at(firstDepth(10),'First floors are underwater along the washes.');
+  at(firstDepth(25),'In the lowest neighborhoods, two-story houses are gone from view.');
+  at(firstDepth(55),'Even the palm trees are gone along the Las Vegas Wash.')}
+ else{let a=0,b=1;if(m.q>1.7e5){for(let i=0;i<30;i++){const c=(a+b)/2;model(c).q<1.7e5?a=c:b=c}at(b,'The Colorado passes its huge 1921 flood.')}
+  at(firstDepth(10),'Rivers run 10 feet over their banks in the average river town.');at(firstDepth(30),'Houses near the rivers are gone from view.');
+  at(UPGAP/m.af,'Lake Powell and the other big upstream reservoirs are full. Now the water reaches Lake Mead.')}
+ at(pct(.5),'Lake Mead is half full. The white bathtub ring is shrinking.');
+ at(pct(1),'Lake Mead is full. Water reaches the top of its capacity behind Hoover Dam.');
+ if(m.vol>CAP*1.1)at(pct(1.1),'Rain keeps coming. The extra pours past Hoover Dam.');
+ return e.sort((a,b)=>a[0]-b[0])}
+function verdict(m){
+ const lv=S.area==='lv',p=m.vol/CAP,dry=m.depth<=0;
+ const a=lv?(m.over(1)<.02?'Most of Las Vegas stays less than a foot deep':`${num(m.over(1)*100)}% of Las Vegas is at least a foot underwater`):(dry?'The rivers stay below their 1921 flood':`River towns see water ${words(m.depth)} over the banks`);
+ const b=p>=.9995?(m.vol-CAP>1e5?`Lake Mead is full, with ${num((m.vol-CAP)/1e6,1)} million acre-feet to spare.`:'Lake Mead is full.'):m.up>0&&m.up<UPGAP?'every drop was caught by the reservoirs upstream of Lake Mead.':`Lake Mead is only ${Math.floor(p*100)}% full.`;
+ return a+(p>=.9995?', and ':', but ')+b}
+
+/* maps */
+const BINS=[[.5,'#9be8ee','6 inches to 1 foot'],[1,'#3fc1dc','1 to 3 feet'],[3,'#1b83d6','3 to 10 feet'],[10,'#1a3fae','10 to 30 feet'],[30,'#1c0f5e','Over 30 feet']],hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+const bin=d=>{let k=-1;while(k<4&&d>=BINS[k+1][0])k++;return k},feetOf=c=>(Math.exp(c/34)-1)/4,LUT=Array.from({length:256},(_,c)=>{const k=bin(feetOf(c));return k<0?null:hex(BINS[k][1])});
+const M={layers:[]},pixels=src=>new Promise((ok,no)=>{const im=new Image;im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);ok({im,d:x.getImageData(0,0,im.width,im.height).data})};im.onerror=no;im.src=src});
+Promise.all([...TERRAIN.maps,TERRAIN.lv,TERRAIN.bimg,TERRAIN.area].map(pixels)).then(a=>{const n=TERRAIN.w*TERRAIN.h;
+ for(let k=0;k<12;k++){const u=new Uint8Array(n),d=a[k/3|0].d;for(let i=0;i<n;i++)u[i]=d[i*4+k%3];M.layers.push(u)}
+ M.lv=a[4].im;M.basin=a[5].im;const d=a[6].d,m=TERRAIN.bw*TERRAIN.bh;M.area=new Uint8Array(m);for(let i=0;i<m;i++)M.area[i]=d[i*4];M.ok=1;render(frac)});
+/* steady 24-hour maps stand in for short storms at the rate that gives the same average depth */
+const rateFor=(net,j)=>{if(j>3||net<=0)return net;const mean=(i,j)=>slices(i,j).reduce((a,d)=>a+d,0),want=mean(net,j);let a=1e-4,b=net;for(let k=0;k<24;k++){const c=Math.sqrt(a*b);mean(c,4)<want?a=c:b=c}return b};
+const codeAt=(net)=>{const I=TERRAIN.I;if(net<=I[0]){const f=Math.max(0,net)/I[0];return i=>M.layers[0][i]*f}let k=1;while(k<11&&I[k]<net)k++;const f=Math.min(1,Math.log(net/I[k-1])/Math.log(I[k]/I[k-1])),A=M.layers[k-1],B=M.layers[k];return i=>A[i]+(B[i]-A[i])*f};
+function drawMap(t,m){const lv=S.area==='lv',cv=$('cv'),W=lv?TERRAIN.w:TERRAIN.bw,H=lv?TERRAIN.h:TERRAIN.bh,z=lv?1:2;
+ $('mapT').textContent=lv?'Where the water collects in Las Vegas':'Where the rivers flood';$('map').style.maxWidth=lv?'':680*W/H+'px';
+ $('key').innerHTML=(lv?'':'<div><i style="background:#f4e6d8"></i>River within its banks</div>')+BINS.map(b=>`<div><i style="background:${b[1]}"></i>${b[2]}${lv?'':' over the banks'}</div>`).join('');
+ $('mapN').textContent=lv?'Pale land is the city, where the rain falls. Depths are the worst reached during the storm, from a simulation of water running over the real terrain. Point at the map to read a depth.':'Lines are rivers, wider where more water flows. Las Vegas has its own map in the other setting. Point at a river to read its depth.';
+ $('mapL').innerHTML=(lv?TERRAIN.labels:[...TERRAIN.blabels,...TERRAIN.towns]).map(l=>`<span style="left:${Math.min(91,Math.max(9,l[0]))}%;top:${l[1]-(lv?0:1.8)}%">${l[2]}</span>`).join('');
+ const spot=(a)=>a.map(([n,d])=>`<div class="spot"><span>${n}</span><b>${d<.05?'Dry':feet(d)}</b></div>`).join('');
+ if(cv.width!==W*z||cv.height!==H*z){cv.width=W*z;cv.height=H*z}if(!M.ok)return;const x=cv.getContext('2d');x.drawImage(lv?M.lv:M.basin,0,0,W*z,H*z);
+ if(lv){const get=codeAt(rateFor(m.net,Math.min(S.dur,4))),im=x.getImageData(0,0,W,H),d=im.data;if(t)for(let i=0;i<W*H;i++){const c=LUT[get(i)|0];if(c){const p=i*4;d[p]=c[0];d[p+1]=c[1];d[p+2]=c[2]}}x.putImageData(im,0,0);
+  M.read=(u,v)=>feetOf(get((v*H|0)*W+(u*W|0)));
+  $('spotT').textContent='Typical depth within half a mile (deepest, for the wash)';$('spots').innerHTML=spot(TERRAIN.labels.filter(l=>l[2]!=='Lake Mead').map(l=>{const v=[];const X=l[0]/100*W|0,Y=l[1]/100*H|0;for(let a=-6;a<7;a++)for(let b=-6;b<7;b++)v.push(get((Y+a)*W+X+b));v.sort((p,q)=>p-q);return[l[2],t?feetOf(v[l[2]==='Las Vegas Wash'?168:84]):0]}))}
+ else{const sq=c=>300*Math.exp((c-1)/40),D=HRS[S.dur],sc=t?Math.min(1,t/.6):0,T=Array.from({length:256},(_,c)=>{if(!c)return null;const A=sq(c),q=flow(A,D,sc),k=bin(stage(A,q));return{k,col:k<0?'#f4e6d8':BINS[k][1],r:Math.min(9,Math.max(1,(k<0?1.2:1.5)*Math.pow(Math.max(q,2e3)/2e4,.28)))}});
+  const by=[...Array(6)].map(()=>[]);for(let i=0;i<W*H;i++){const c=M.area[i],e=T[c];if(e&&(c>75||e.k>=0))by[e.k+1].push(i)}
+  for(const l of by)for(const i of l){const e=T[M.area[i]];x.fillStyle=e.col;x.fillRect((i%W+.5)*z-e.r,((i/W|0)+.5)*z-e.r,e.r*2,e.r*2)}
+  x.fillStyle='#fff';for(const p of TERRAIN.towns){x.beginPath();x.arc(p[0]/100*W*z,p[1]/100*H*z,5,0,7);x.fill();x.lineWidth=2;x.strokeStyle='#3a1a10';x.stroke()}
+  M.read=(u,v)=>{let c=0;const X=u*W|0,Y=v*H|0;for(let a=-3;a<4;a++)for(let b=-3;b<4;b++)if(Y+a>=0&&Y+a<H&&X+b>=0&&X+b<W)c=Math.max(c,M.area[(Y+a)*W+X+b]);return c?stage(sq(c),flow(sq(c),D,sc)):0};
+  $('spotT').textContent='Water over the banks nearby';$('spots').innerHTML=spot(m.towns.map(([n,d])=>[n,d]))}}
+$('map').addEventListener('pointermove',e=>{if(!M.read||!frac)return;const b=$('cv').getBoundingClientRect(),u=(e.clientX-b.left)/b.width,v=(e.clientY-b.top)/b.height;if(u<0||v<0||u>=1||v>=1)return;const d=M.read(u,v);$('tip').hidden=false;$('tip').textContent=d<.05?'Dry':feet(d)+(S.area==='lv'?' deep':' over the banks')});
+$('map').addEventListener('pointerleave',()=>$('tip').hidden=true);
+/* pipeline */
+const PW={solar:['Solar with batteries',2175,.24,48,2000,0,'Covers a lot of desert, including tortoise habitat, but burns nothing and uses little water.'],wind:['Onshore wind',1489,.338,11,12000,0,'Lowest emissions here. The land is the whole wind farm; turbines and roads take about 1% of it and the rest stays usable. Kills some birds and bats.'],nuclear:['Nuclear',7861,.911,12,7.1,0,'Tiny footprint and runs day and night. Leaves radioactive waste and needs cooling water, awkward in a desert.'],geo:['Geothermal',3963,.659,38,45,0,'Steady and compact. Southern California has good sites near the Salton Sea, but probably not this many.'],gas:['Natural gas',868,.87,490,410,6.4,'Cheapest to build and by far the dirtiest. It would worsen the warming that is drying out the river.'],ccs:['Gas with carbon capture',2365,.87,130,410,7.1,'Cuts most of the smokestack carbon, but leaks from gas wells remain and the captured CO₂ needs somewhere to go.']};
+function pipe(pw=S.power){const af=GAP/S.years,kwh=3.6*1233.48+1.024*S.head/.8,twh=af*kwh/1e9,P=PW[pw],mw=twh*1e6/8760/P[2],mgd=af*325851/365/1e6;
+ const desal=mgd/50*1e9,line=af/5e5*S.mile*1e6*300,plant=mw*1000*P[1],run=GAP*500,fuel=GAP*kwh/1000*P[5]*3.09;
+ return{af,kwh,twh,mw,avg:twh*1e6/8760,mgd,desal,line,plant,run,fuel,cost:desal+line+plant+run+fuel,co2:GAP*kwh*P[3]/1e12,land:twh*P[4]/258.999}}
+const area=m=>{const f=m*27878400;return`${f>=1e9?num(f/1e9,1)+' billion':num(f/1e6,f<1e7?1:0)+' million'} sq ft<small>${num(m,m<10?1:0)} sq mi</small>`};
+/* floods: Baton Rouge days above flood stage, centred on the reported months */
+const RV=[[1927,135,'03-20'],[1935,49,'06-15'],[1937,48,'03-01'],[1939,40],[1944,35,'05-15'],[1949,38],[1973,99,'04-20'],[1974,31],[1975,32,'04-15'],[1979,74,'04-15'],[1983,115,'05-31'],[1991,37],[1993,45],[1994,41],[1997,44,'04-02'],[2008,47,'04-27'],[2011,79,'05-07'],[2015,35],[2017,36,'05-14',1],[2018,67,'04-15'],[2019,211,'01-06',1]];
+const day=864e5,ms=d=>Date.parse(d+'T00:00Z');
+const FL=[...RV.map(([y,d,c,e])=>{const m=ms(y+'-'+(c||'05-01'))+(e?d/2*day:0);return{k:'r',e:!!e,n:`Mississippi flood of ${y}`,x:`${d} days above flood stage at Baton Rouge`,d,a:m-d/2*day,b:m+d/2*day}}),
+...[['Great Flood of 1913, Ohio Valley','1913-03-23','1913-03-28',14],['Louisiana downpour','2016-08-10','2016-08-18',7.1],['Hurricane Harvey, Texas','2017-08-25','2017-09-01',33],['Hurricane Florence, Carolinas','2018-09-13','2018-09-18',10],['California atmospheric rivers','2022-12-24','2023-01-18',32],['Helene and the storm before it','2024-09-23','2024-09-30',40]].map(([n,a,b,g])=>({k:'s',e:true,n,x:`${g} trillion gallons of rain`,g,a:ms(a),b:ms(b)}))].sort((p,q)=>p.a-q.a);
+const fvol=f=>f.k==='r'?f.d*S.skim*25000*1.98347:f.g*1e12/325851*S.grab/100;
+const win=()=>{let a=ms(S.from),b=ms(S.to)+day;return[a,Math.max(a+day,b)]};
+const got=f=>{const[a,b]=win();return(f.k==='r'?S.useR:S.useS)?{f,a:Math.max(a,f.a),b:Math.min(b,f.b)}:null};
+const caught=till=>FL.map(got).filter(g=>g&&g.b>g.a&&g.a<till).map(g=>({...g,v:fvol(g.f)*(Math.min(g.b,till)-g.a)/(g.f.b-g.f.a)}));
+const sum=l=>l.reduce((a,g)=>a+g.v,0);
+const date=t=>new Date(t).toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric',year:'numeric'}),when=(t,f)=>f.e?date(t):'About '+new Date(t).toLocaleDateString('en-US',{timeZone:'UTC',month:'short',year:'numeric'}),maf=x=>num(x/1e6,x<1e7?1:0)+' million acre-feet';
+
+/* scenes: everything in the city is drawn in feet */
+const palm=(x,h)=>`<path d="M${x} 0q3 ${-h/2} 0 ${-h+4}" fill="none" stroke="#5b3b2e" stroke-width="2"/>`+[-1,1].map(s=>`<path d="M${x} ${-h+4}q${s*6} -8 ${s*13} 2q${-s*7} -3 ${-s*13} -2q${s*6} 0 ${s*9} 9q${-s*7} -4 ${-s*9} -9" fill="#2f6b4a"/>`).join('');
+const panes=(x,y,w,h,c,r,f='#ffd9a0')=>{let s='';for(let i=0;i<c;i++)for(let j=0;j<r;j++)s+=`M${x+(i+.25)*w/c} ${y+(j+.25)*h/r}h${w/c/2}v${h/r/2}h${-w/c/2}z`;return`<path d="${s}" fill="${f}"/>`};
+const house=(x,c)=>`<path d="M${x} 0v-10h38v10z" fill="${c}"/><path d="M${x+25} 0v-10h13v10z" fill="#0002"/><path d="M${x-3} -10l10 -7h24l10 7z" fill="#8d3b2a"/><path d="M${x+5} -8h7v4h-7z" fill="#ffe3b0"/><path d="M${x+17} 0v-7h4v7z" fill="#5b2d24"/>`;
+const tower=(x,w,h,c)=>`<path d="M${x} 0v${-h}h${w}v${h}z" fill="${c}"/><path d="M${x+w*.7} 0v${-h}h${w*.3}v${h}z" fill="#0003"/>`+panes(x+4,-h+8,w*.66,h-20,6,Math.round(h/16));
+const man=x=>`<circle cx="${x}" cy="-5.3" r=".8" fill="#ffe0c8"/><path d="M${x-.9} -4.4h1.8l.3 2.2-.5 2.2h-1.4l-.5 -2.2z" fill="#fff"/>`;
+const LV=`<path d="M-820 0L-520 -350L-220 0z" fill="#33303f"/><path d="M-520 -350L-220 0H-440z" fill="#22202c"/>
+<path d="M880 0l22 -760h16l22 760z" fill="#b9a9a6"/><path d="M865 -760l-22 -70h134l-22 70z" fill="#7c5a66"/><path d="M905 -830h10v-319h-10z" fill="#e5d5cc"/>
+<circle cx="520" cy="-285" r="258" fill="none" stroke="#e8c9d0" stroke-width="9"/><path d="M520 -285L430 0M520 -285L610 0M262 -285H778M520 -543V-27M338 -467L702 -103M702 -467L338 -103" stroke="#e8c9d0" stroke-width="4"/>
+${tower(-205,70,230,'#6d5262')}${tower(110,62,190,'#775868')}${tower(185,60,300,'#5e4a60')}${tower(-1150,150,420,'#6a5062')}${tower(1120,180,480,'#6a5062')}
+${palm(-62,55)}${palm(66,50)}${palm(-100,42)}${house(18,'#f3d3ae')}${house(72,'#dfb49a')}
+<path d="M-42 0v-22M-24 0v-22" stroke="#d9d9d9" stroke-width="1"/><path d="M-33 -21l13 5.5-13 6-13-6z" fill="#fff" stroke="#e2352b" stroke-width=".8"/><path d="M-33 -25l1 2.6 2.7 0-2.1 1.7.8 2.6-2.4-1.5-2.4 1.5.8-2.6-2.1-1.7 2.7 0z" fill="#e2352b"/><path d="M-41 -16h16M-38 -14.2h10" stroke="#1b5fa8" stroke-width=".9"/>
+<path d="M-15 -1v-2h3l1.5 -2h5l2 2h3v2z" fill="#e2352b"/><circle cx="-11.5" cy="-1" r="1" fill="#111"/><circle cx="-3.5" cy="-1" r="1" fill="#111"/>${man(6)}`;
+const mesa=(x,w,h,c)=>`<path d="M${x} 0l${w*.18} ${-h*.55}l${w*.06} ${-h*.45}h${w*.5}l${w*.07} ${h*.4}l${w*.19} ${h*.6}z" fill="${c}"/><path d="M${x+w*.24} ${-h}h${w*.5}l${w*.02} ${h*.14}h${-w*.55}z" fill="#fff2"/>`;
+const tree=(x,h)=>`<path d="M${x-1} 0v${-h*.5}h2v${h*.5}z" fill="#5b3b2e"/><ellipse cx="${x}" cy="${-h*.65}" rx="${h*.27}" ry="${h*.35}" fill="#4a7a4b"/><ellipse cx="${x-h*.07}" cy="${-h*.73}" rx="${h*.15}" ry="${h*.2}" fill="#6a9a59"/>`;
+const BS=mesa(-900,640,420,'#7f3e35')+mesa(300,900,600,'#8f4a3b')+mesa(-330,300,150,'#a4553f')+mesa(90,260,120,'#b2603f')+tree(-60,48)+tree(-88,38)+tree(68,42)+house(18,'#f3d3ae')+`<path d="M-42 0v-16l5 -8h14l5 8v16z" fill="#a8322a"/><path d="M-34 0v-10h8v10z" fill="#fff" opacity=".85"/>`+man(6);
+function city(d){
+ const s=$('city'),W=s.clientWidth,H=s.clientHeight,g=H-34,k=g*.92/Math.max(78,d*1.6),w=d*k,steps=[5,10,20,50,100,200,500,1000,2000],st=steps.find(x=>x*k>=34)||5000;let r='';
+ for(let f=st;f*k<g-14;f+=st)r+=`<path d="M0 ${g-f*k}h10" stroke="#fff" stroke-width="2"/><text x="14" y="${g-f*k+4}">${num(f)} ft</text>`;
+ s.innerHTML=`<g transform="translate(${W*.5} ${g}) scale(${k})">${S.area==='lv'?LV:BS}</g><path d="M0 ${g}h${W}v40h${-W}z" fill="#b4552f"/>
+ <path d="M0 ${g-w}h${W}v${w}h${-W}z" fill="#1fa9b5" opacity=".72"/>${w>1?`<path d="M0 ${g-w}h${W}" stroke="#d6fbfb" stroke-width="3"/><text x="${W-12}" y="${Math.max(16,g-w-8)}" text-anchor="end">${feet(d)} deep</text>`:''}${r}
+ <text x="14" y="${H-11}">${S.area==='lv'?'Lowest Las Vegas neighborhoods, to scale':'A river town, drawn to scale'}</text>`}
+function plantArt(x,y){const p=S.power;if(p==='solar')return[0,1,2,3].map(i=>`<path d="M${x+i*22-48} ${y-4}l9 -20h17l-9 20z" fill="#1d3f7a" stroke="#cfe4ff"/>`).join('');
+ if(p==='wind')return[-24,0,24].map(i=>`<path d="M${x+i} ${y}v-38M${x+i} ${y-38}l0 -16M${x+i} ${y-38}l14 8M${x+i} ${y-38}l-14 8" stroke="#fff" stroke-width="2.5"/>`).join('');
+ if(p==='nuclear')return[-16,16].map(i=>`<path d="M${x+i-14} ${y}q8 -20 3 -38h22q-5 18 3 38z" fill="#e9e2d8"/><path d="M${x+i-8} ${y-42}q8 -14 20 -10" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".7"/>`).join('');
+ if(p==='geo')return`<path d="M${x-24} ${y}v-16h48v16z" fill="#e9e2d8"/>`+[-12,0,12].map(i=>`<path d="M${x+i} ${y-18}q-6 -9 0 -16t0 -14" stroke="#fff" stroke-width="4" fill="none" opacity=".75"/>`).join('');
+ return`<path d="M${x-26} ${y}v-18h34v18z" fill="#cfc6bd"/><path d="M${x+12} ${y}v-48h8v48z" fill="#e2352b"/><path d="M${x+16} ${y-52}q10 -14 28 -10" stroke="#4b4a5a" stroke-width="9" stroke-linecap="round" fill="none" opacity="${p==='ccs'?.2:.7}"/>`}
+function pipeline(t){const s=$('city'),W=s.clientWidth,H=s.clientHeight,g=H-34,X=f=>W*f,q=[[0,.0],[.2,0],[.3,.04],[.42,.42],[.5,.3],[.62,.5],[.72,.25],[.86,.2],[1,.24]].map(([x,h])=>[X(x),g-h*g]);
+ const L='M'+q.slice(1).map(p=>p.map(n=>n.toFixed(1)).join(' ')).join('L');
+ s.innerHTML=`<path d="M0 ${g}L${X(.36)} ${g*.45}L${X(.55)} ${g*.62}L${X(.75)} ${g*.4}L${W} ${g*.66}V${H}H0z" fill="#8a4f56" opacity=".6"/><path d="${L}L${W} ${H}H${X(.2)}z" fill="#a4553f"/>
+ <path d="M0 ${g-10}H${X(.21)}L${X(.17)} ${H}H0z" fill="#147f95"/><path d="M0 ${g-10}H${X(.21)}" stroke="#d6fbfb" stroke-width="3"/>
+ <path d="M${X(.215)} ${g}v-26h${W*.07}v26z" fill="#f3fbfa"/><path d="M${X(.225)} ${g-26}v-10h10v10zM${X(.255)} ${g-26}v-10h10v10z" fill="#1fa9b5"/>
+ ${plantArt(X(.87),q[7][1])}<path d="${L}" fill="none" stroke="#e9e2d8" stroke-width="9" stroke-linejoin="round"/><path d="${L}" fill="none" stroke="#1fa9b5" stroke-width="4" stroke-dasharray="16 8" stroke-dashoffset="${-t*1400}" opacity="${t>0?1:0}"/>
+ <text x="12" y="${g-20}">Pacific Ocean</text><text x="${X(.215)}" y="${H-11}">Desalination</text><text x="${W-10}" y="${H-11}" text-anchor="end">${PW[S.power][0]}</text>`}
+function timeline(t){const s=$('city'),W=s.clientWidth,H=s.clientHeight,g=H-34,y0=Date.UTC(1910,0),y1=Date.UTC(2028,0),x=d=>12+(d-y0)/(y1-y0)*(W-24),[a,b]=win(),now=a+t*(b-a),mx=Math.max(GAP,...FL.map(fvol)),h=v=>v/mx*(g-(W<560?96:70));
+ s.innerHTML=`<path d="M${x(a)} 0H${Math.max(x(b),x(a)+3)}V${g}H${x(a)}z" fill="#fff" opacity=".2"/><path d="M0 ${g}H${W}v40H0z" fill="#06343b"/>
+ ${FL.map(f=>{const o=got(f),i=o&&o.b>o.a,w=Math.max(5,W/160);return`<path d="M${x(f.a)} ${g}v${-h(fvol(f))}h${w}V${g}z" fill="${f.k==='r'?'#1fa9b5':'#ff6a45'}" opacity="${i?(t>0&&f.a>now?.55:1):.28}"><title>${f.n}</title></path>`}).join('')}
+ <path d="M0 ${g-h(GAP)}H${W}" stroke="#fff" stroke-width="2" stroke-dasharray="7 5"/><text x="${W-10}" y="${g-h(GAP)-7}" text-anchor="end">Enough to fill Lake Mead</text>
+ ${t>0&&t<1?`<path d="M${x(now)} 0V${g}" stroke="#fff" stroke-width="3"/>`:''}${[1920,1940,1960,1980,2000,2020].map(y=>`<text x="${x(Date.UTC(y,0))}" y="${H-11}" text-anchor="middle">${y}</text>`).join('')}
+ <text x="12" y="18"><tspan style="fill:#7fe7ee">River floods</tspan></text><text x="12" y="36"><tspan style="fill:#ffb7a2">Storm rain</tspan></text>`}
+function lake(v){
+ const s=$('lake'),W=s.clientWidth,H=s.clientHeight,g=H-34,top=H*.2,p=Math.min(1,v/CAP),y=x=>g-(g-top)*x,D=W*.7,over=v>CAP*1.001;
+ s.innerHTML=`<path d="M0 ${top-26}l${W*.12} 8 ${W*.1} -10 ${W*.1} 34V${H}H0z" fill="#8f4a3b"/><path d="M0 ${top}h${D}v${g-top}H0z" fill="#a85a42"/><path d="M0 ${y(1)}h${D}V${y(NOW/CAP)}H0z" fill="#f1ddd0"/>
+ <path d="M0 ${y(.8)}h${D}M0 ${y(.6)}h${D}M0 ${y(.45)}h${D}" stroke="#dcbfae" stroke-width="2"/>
+ <path d="M0 ${y(p)}h${D}V${g}H0z" fill="#1fa9b5"/><path d="M0 ${y(p)}h${D}" stroke="#d6fbfb" stroke-width="3"/>
+ <path d="M${D+W*.05} ${g}H${W}V${top+30}q${-W*.1} 10 ${-W*.14} 60z" fill="#6f3730"/>
+ <path d="M${D} ${top-10}h${W*.055}q${W*.015} ${(g-top)*.6} ${W*.13} ${g-top+10}H${D}z" fill="#e9e2d8"/><path d="M${D+W*.03} ${top-10}h${W*.025}q${W*.015} ${(g-top)*.6} ${W*.13} ${g-top+10}h${-W*.07}q${-W*.08} ${-(g-top)*.4} ${-W*.085} ${-(g-top+10)}z" fill="#c3b7ab"/><path d="M${D-3} ${top-15}h${W*.055+6}v6h${-W*.055-6}z" fill="#fff"/>
+ ${over?`<path d="M${D+W*.05} ${top-8}q${W*.05} ${(g-top)*.5} ${W*.17} ${g-top+8}" fill="none" stroke="#bff4f5" stroke-width="9" opacity=".9"/>`:''}
+ <path d="M0 ${g}h${W}v40H0z" fill="#6f3730"/><text x="10" y="${y(1)-8}">Full</text><text x="10" y="${y(p)+(p>.85?20:-8)}">${over?'':Math.floor(p*100+.05)+'% of capacity'}</text><text x="10" y="${H-11}">Lake Mead</text><text x="${W-8}" y="${H-11}" text-anchor="end">Hoover Dam</text>`}
+const nums=a=>$('nums').innerHTML=a.map(([v,l])=>`<div><div class="big">${v}</div><span>${l}</span></div>`).join(''),full=v=>Math.floor(Math.min(1,v/CAP)*100+.05)+'%',bars=(id,rows)=>{const mx=Math.max(1,...rows.map(r=>r[1]));$(id).innerHTML=rows.map(([n,v,l])=>`<div class="bar"><span>${n}</span><i style="width:${v/mx*100}%"></i><b>${l}</b></div>`).join('')},logs=e=>$('log').innerHTML=e.map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join('');
+
+/* comparisons: each is [figure, sentence] */
+const NV=3e5,KD=1392,KC=206e9,MISS=6e5,MAN=22.66,times=x=>x>=.995?num(x,x<10?1:0)+'×':x>=.01?num(x*100)+'%':'Under 1%',yrs=x=>num(x,x<10?1:0)+(num(x,x<10?1:0)==='1'?' year':' years'),big=x=>x>=1e6?num(x/1e6,1)+' million':num(+x.toPrecision(2));
+function compare(t){
+ let c=[[yrs(GAP/NV),"is how long Nevada's whole yearly share of the Colorado River would take to fill the gap in Lake Mead"]];
+ if(!t)c.push([num(GAP/(MISS*1.98347))+' days','is how long the entire Mississippi River, at its average flow, would take to fill it'],[big(GAP*325851/660430)+' pools','of Olympic size would hold the missing water']);
+ else if(S.mode==='rain'){const m=model(1),lv=S.area==='lv';
+  c.push(lv?[yrs(S.rain/4.18),'of normal Las Vegas rain, all in '+HN[S.dur]]:[times(m.q/MISS),"the Mississippi River's average flow, all heading down the Colorado"]);
+  if(m.depth>=1)c.push(lv?[num(S.rain*(1-S.loss/100)/12,1)+' feet','is how deep the city would be if the valley were a flat tub with no drain']:[num(m.depth/10,1)+' stories','of water over the riverbanks, at 10 feet a story']);
+  if(m.dead>=1)c.push([times(m.dead/KD),'the death toll of Hurricane Katrina (1,392)'+(m.dead>8000?`, and ${times(m.dead/8000)} that of Galveston in 1900, the deadliest US hurricane`:'')]);
+  if(m.b+m.c>=1e6)c.push([times((m.b+m.c)/KC),"Hurricane Katrina's damage ($206 billion, adjusted for inflation), counting only buildings and belongings here"])}
+ else if(S.mode==='pipeline'){const m=pipe(),cars=m.co2*1e6/S.years/4.6,mh=m.land/MAN;
+  c.push([times(m.cost/548e9),'what the whole Interstate Highway System cost ($548 billion in 2020 dollars)'],
+  [times(m.cost/GAP/1350),'the price of water from the Carlsbad plant when it opened, about $1,350 an acre-foot'],
+  [big(m.twh*1e9/10572)+' homes',`could run on the same electricity, which is ${times(m.twh/4)} what Hoover Dam makes in an average year`],
+  [big(cars)+' cars',`driven for all ${S.years>1?S.years+' years':'of that year'} would put out the same CO₂`],
+  mh>=1?[times(mh),'the land area of Manhattan, just for the power']:[big(m.land*27878400/57600)+' football fields','of land, just for the power'])}
+ else{const l=caught(win()[1]),v=sum(l),rv=l.filter(g=>g.f.k==='r');
+  if(v)c.push([yrs(v/NV),"of Nevada's Colorado River share in the water you collected"],[times(v/CAP),'what Lake Mead holds when it is completely full']);
+  if(rv.length)c.push([times(S.skim*25000/MISS),"the Mississippi's average flow is what you take while it floods"])}
+ $('cmp').innerHTML=c.map(([a,b])=>`<div><span class="big">${a}</span>${/%$/.test(a)&&!b.startsWith('of ')?'of ':''}${b}.</div>`).join('')}
+function renderPipe(t){const m=pipe(),P=PW[S.power],yr=S.years*t,cap=m.desal+m.line+m.plant,v=NOW+GAP*t;pipeline(t);lake(t>=1?CAP:v);$('ups').innerHTML='';
+ nums([[full(t>=1?CAP:v),'of Lake Mead filled'],[t?money(cap+(m.run+m.fuel)*t):'$0','spent so far'],[t?num(m.co2*t,1)+'M tons':'0 tons','of CO₂, metric'],[num(m.mgd/50),'Carlsbad-size desalination plants']]);
+ const e=[[0,`The taps open. The pipeline drinks ${num(m.avg/1000,1)} gigawatts around the clock.`],[(CAP*.5-NOW)/GAP,'Lake Mead is half full.'],[1,'Lake Mead is full. The Pacific has not noticed.']].filter(x=>t>0&&x[0]<=t);
+ logs(e.map(x=>[x[0]*S.years<1?'Month '+Math.max(1,Math.ceil(x[0]*S.years*12)):'Year '+Math.ceil(x[0]*S.years),x[1]]));
+ $('say').textContent=t>=1?`Lake Mead is full after ${S.years} year${S.years>1?'s':''} and ${money(m.cost)}, or ${'$'+num(m.cost/GAP)} for every acre-foot.`:t>0?'Seawater is on its way.':'Choose how fast to fill the lake and what powers the pumps, then press the button.';
+ $('pNote').textContent=`${money(m.cost)} in total to move 19 million acre-feet in ${S.years} year${S.years>1?'s':''}, at ${maf(m.af)} a year.`;
+ bars('pBars',[['Pipeline',m.line],['Desalination plants',m.desal],['Power plants',m.plant],['Running costs and gas',m.run+m.fuel]].map(([n,v])=>[n,v,money(v)]));
+ $('ptab').innerHTML=Object.keys(PW).map(k=>{const q=pipe(k);return`<tr class="${k===S.power?'sel':''}"><td>${PW[k][0]}</td><td>${area(q.land*3.6*1233.48/q.kwh)}</td><td>${area(q.land)}</td><td>${money(q.plant)}</td><td>${num(q.mw/1000,1)} GW</td><td>${num(q.co2,1)}M tons</td></tr>`}).join('');
+ $('pEnv').textContent=`${P[0]}: ${P[6]}`;$('brine').textContent=`Whatever the power source, desalination leaves about 1.5 gallons of salty brine per gallon of fresh water. That is ${maf(GAP*1.5)} here. Brine sinks, strips oxygen from the seafloor and can smother what lives there, and the intakes can kill fish eggs and larvae.`}
+function renderFlood(t){const[a,b]=win(),now=a+t*(b-a),l=t?caught(now):[],v=sum(l),all=caught(b),tot=sum(all);timeline(t);lake(NOW+v);$('ups').innerHTML='';
+ nums([[full(NOW+v),'of Lake Mead filled'],[num(v/1e6,v<1e7?1:0)+'M','acre-feet collected'],[num(v/GAP,1)+'×','what the lake needs'],[l.length,l.length===1?'flood tapped':'floods tapped']]);
+ let run=0,hit=null,hf;const e=[];for(const g of all){const r=run;run+=g.v;e.push([g.a,`${g.f.n}: ${g.f.x}.`,g.f]);if(!hit&&run>=GAP){hit=g.a+(GAP-r)/g.v*(g.b-g.a);hf=g.f;e.push([hit,'Lake Mead is full.',hf])}}
+ logs(e.sort((p,q)=>p[0]-q[0]).filter(x=>t>0&&x[0]<=now).map(x=>[when(x[0],x[2]),x[1]]));
+ $('say').textContent=t>=1?(hit?`Lake Mead is full by ${when(hit,hf).replace('About','about')}. Your window holds enough to fill it ${num(tot/GAP,1)} times.`:all.length?`Not enough. Those floods leave Lake Mead ${full(NOW+tot)} full.`:'No floods on this list fall between those dates. Try a wider window.'):t>0?date(now):'Pick two dates and steal every flood on the list between them.';
+ $('fNote').textContent=all.length?`${maf(tot)} from ${all.length} flood${all.length>1?'s':''}. Lake Mead needs 19 million.`:'Nothing on the list falls inside these dates.';
+ bars('fBars',all.map(g=>[g.f.n,g.v,num(g.v/1e6,1)+'M']))}
+function render(t){
+ frac=t;compare(t);if(S.mode==='pipeline')return renderPipe(t);if(S.mode==='floods')return renderFlood(t);const m=model(t);city(m.depth);drawMap(t,m);lake(m.vol);
+ const ppl=m.dead<1?'0':m.dead<1000?num(Math.round(m.dead/10)*10||Math.round(m.dead)):num(Math.round(m.dead/1000)*1000);
+ nums([[full(m.vol),'of Lake Mead filled'],[feet(m.depth),S.area==='lv'?'of water in the lowest neighborhoods':'over the banks in river towns'],[ppl,'estimated deaths'],[money(m.cost),'estimated cost, deaths included']]);
+ $('ups').innerHTML=S.area==='basin'?'<p class="note">These fill before Lake Mead</p>'+UPS.map(u=>{const p=(u.v+(u.c-u.v)*m.up/UPGAP)/u.c*100;return`<div class="tank"><span>${u.n}</span><i style="--p:${p}%"></i><b>${Math.floor(p+.05)}%</b></div>`}).join(''):'';
+ const ev=events().filter(e=>e[0]<=t);
+ logs(ev.map(e=>[span(e[0]*m.h),e[1]]));
+ $('say').textContent=t>=1?verdict(m):t>0?'It is raining.':'Lake Mead is low. Set your storm and press the button.';
+ bars('bars',[['Loss of life',m.l],['Buildings',m.b],['Belongings inside',m.c],['Lost economic output',m.o]].map(([n,v])=>[n,v,money(v)]));
+ $('dNote').textContent=t>0?`A rough total of ${money(m.cost)} for ${S.area==='lv'?'Las Vegas':'the basin above Hoover Dam'}.`:'Run a storm to see the bill. You can change the assumptions below.'}
+const KEYS=['dur','loss','drain','down','flood','evac','uneven','soak','years','mile','head','skim','grab'],TABS=['rain','pipeline','floods'];
+$('power').innerHTML=Object.keys(PW).map(k=>`<label><input type="radio" name="power" id="p-${k}" value="${k}"><strong>${PW[k][0]}</strong><span id="pc-${k}"></span></label>`).join('');
+const PRE=[['2016 to 2019','2016-01-01','2019-12-31'],['Harvey week','2017-08-25','2017-08-31'],['The 1927 flood','1927-01-01','1927-12-31'],['1970s','1970-01-01','1979-12-31'],['Everything','1913-01-01','2026-12-22']];
+$('chips').innerHTML=PRE.map((p,i)=>`<button type="button" data-i="${i}">${p[0]}</button>`).join('');
+function sync(skip){
+ document.querySelectorAll('[data-m]').forEach(e=>e.hidden=e.dataset.m!==S.mode);document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.hash==='#'+S.mode));
+ $('p-'+S.power).checked=true;for(const k in PW)$('pc-'+k).textContent=money(pipe(k).plant);if(skip!=='from')$('from').value=S.from;if(skip!=='to')$('to').value=S.to;$('useR').checked=S.useR;$('useS').checked=S.useS;$('dutch').checked=S.dutch;
+ $('yearsO').textContent=S.years+(S.years>1?' years':' year');$('yearsNote').textContent=`${num(pipe().mgd/50)} Carlsbad-size plants, ${num(GAP/S.years/5e5,1)} giant pipes and ${num(pipe().avg/1000,1)} gigawatts of steady power.`;$('mileO').textContent='$'+S.mile+' million';$('headO').textContent=num(S.head)+' feet';$('skimO').textContent=num(S.skim*25000)+' cu ft/s';$('grabO').textContent=S.grab+'%';$('evacO').textContent=S.evac+'%';$('unevenO').textContent=S.uneven+'%';$('soakO').textContent=(S.soak/10).toFixed(1)+'%';{const D=HRS[S.dur],x=spell(24,D)/(S.rain/D);$('unevenN').textContent=D>24?`Long storms come in bursts. At 0% it falls evenly; at 100% it is as bursty as the world's record rains. Now the wettest day gets ${num(x,1)} times the average.`:'Only matters for storms longer than a day.'}
+ const n=need(),h=HRS[S.dur],x=S.rain/record(h);
+ $('a-'+S.area).checked=true;$('rain').value=toS(S.rain);if(skip!=='rainN')$('rainN').value=S.rain<10?+S.rain.toFixed(2):S.rain<100?+S.rain.toFixed(1):Math.round(S.rain);
+ for(const k of KEYS)$(k).value=S[k];
+ $('rainNote').textContent=(S.rain>=12?num(S.rain/12,1)+' feet. ':'')+`${S.area==='basin'?'Filling the reservoirs and the lake':'Filling the lake'} takes ${inch(n)} inches.`;
+ $('rain').setAttribute('aria-valuetext',inch(S.rain)+' inches');$('dur').setAttribute('aria-valuetext',HN[S.dur]);
+ $('durO').textContent=HN[S.dur];$('lossO').textContent=S.loss+'%';$('drainO').textContent=(S.drain/10).toFixed(1)+' in/hour';$('downO').textContent=(S.down/10).toFixed(1)+' months';$('floodO').textContent=S.flood+'%';
+ $('durNote').textContent=x>=1?`${num(x,1)} times the most rain ever recorded anywhere in that time.`:`${x<.01?'Under 1':num(x*100)}% of the most rain ever recorded anywhere in that time.`}
+function stop(){cancelAnimationFrame(raf);$('stage').classList.remove('on');$('go').textContent='Fill the lake!'}
+function changed(skip){stop();sync(skip);render(done?1:0)}
+function run(){
+ stop();done=true;
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches){render(1);stop();return}
+ if(S.mode==='rain')$('stage').classList.add('on');$('go').textContent='Filling…';$('stage').scrollIntoView({behavior:'smooth',block:'start'});let t0;
+ const step=n=>{t0??=n;const t=Math.min(1,(n-t0)/9000);render(Math.max(t,1e-4));t<1?raf=requestAnimationFrame(step):stop()};raf=requestAnimationFrame(step)}
+$('f').addEventListener('submit',e=>{e.preventDefault();run()});
+for(const a of['lv','basin'])$('a-'+a).addEventListener('change',()=>{const r=S.rain/need();S.area=a;S.rain=Math.min(2e4,Math.max(.1,r*need()));changed()});
+$('rain').addEventListener('input',e=>{S.rain=fromS(+e.target.value);changed()});
+$('rainN').addEventListener('input',e=>{const v=+e.target.value;if(v>=.1&&v<=2e4){S.rain=v;changed('rainN')}});
+$('rainN').addEventListener('change',()=>sync());
+$('enough').addEventListener('click',()=>{S.rain=need()*1.0001;changed()});
+for(const k of KEYS)$(k).addEventListener('input',e=>{S[k]=+e.target.value;changed()});
+for(const k in PW)$('p-'+k).addEventListener('change',()=>{S.power=k;changed()});
+for(const k of['from','to'])$(k).addEventListener('change',e=>{const v=e.target.value;if(v>='1913-01-01'&&v<='2026-12-22'){S[k]=v;if(S.from>S.to)S[k==='from'?'to':'from']=v}changed()});
+for(const k of['useR','useS','dutch'])$(k).addEventListener('change',e=>{S[k]=e.target.checked;changed()});
+$('chips').addEventListener('click',e=>{const p=PRE[e.target.dataset?.i];if(p){S.from=p[1];S.to=p[2];changed()}});
+const route=()=>{const h=location.hash.slice(1);if(TABS.includes(h)&&h!==S.mode){S.mode=h;done=false;changed()}};addEventListener('hashchange',route);
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,done}));
+const start=d=>{if(d?.S){S={...S,...d.S};done=!!d.done}const h=location.hash.slice(1);if(TABS.includes(h)&&h!==S.mode){S.mode=h;done=false}changed()};
+hot?.ready?hot.ready(start):start(hot?.data);
+const ro=new ResizeObserver(()=>render(frac));ro.observe($('stage'));
+}
+</script></body></html>
