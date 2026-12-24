@@ -29,9 +29,12 @@ behaving exactly as it does now, with tests, CI, and launch hygiene around it.
   security and cache headers (`site/_headers`).
 - **Tests and tooling (node only).** `node --test`, ESLint, `tsc --checkJs`, wired into prek
   and a GitHub Actions workflow that is a required status check on `main`.
-- **Hosting.** Cloudflare Pages via Git integration: merges to `main` auto-deploy, PRs get
-  preview URLs. No build step; output directory `site`.
-- **Analytics.** Cloudflare Web Analytics, enabled with the Pages dashboard toggle.
+- **Hosting.** An assets-only Cloudflare Worker (`wrangler.jsonc`, no Worker script) serving
+  `site/`, deployed by Workers Builds: merges to `main` run `wrangler deploy`, other branches
+  upload preview versions. No build step. The custom domain is a `custom_domain` route in the
+  config. (Changed from Cloudflare Pages on 2026-12-24; see D-007.)
+- **Analytics.** Cloudflare Web Analytics: automatic setup on the proxied hostname if the
+  dashboard offers it, otherwise the beacon snippet in `index.html` (its token is public).
 - **Repo.** Public on GitHub (`EvanWAppel/fill-lake-mead`) with standard branch protection.
   MIT `LICENSE` for code; README notes the terrain data's USGS origin and that cited sources
   keep their own terms.
@@ -51,6 +54,7 @@ behaving exactly as it does now, with tests, CI, and launch hygiene around it.
 - The golden master matches the pre-extraction snapshot exactly, on the pinned Node version
   (number formatting via `toLocaleString` depends on Node/ICU).
 - `curl -sI https://fill-lake-mead.evanappel.me/` returns 200 with the `_headers` values;
-  `/model.js` and `/terrain.js` serve (`/index.html` 308-redirects to `/` on Pages, by design).
-- On the Pages preview, the CSP neither breaks the page nor blocks the analytics beacon.
+  `/model.js` and `/terrain.js` serve (`/index.html` 307-redirects to `/` on Workers static
+  assets, by design).
+- On a Workers preview URL, the CSP neither breaks the page nor blocks the analytics beacon.
 - Linked from evanappel.me.

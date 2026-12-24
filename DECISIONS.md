@@ -34,3 +34,12 @@ Chose to add the CI workflow as a required status check, departing from the stan
 (`required_status_checks: null`). Rejected advisory-only CI. Why: merging to `main` deploys
 (D-002), so a red build must not merge. Cost: the one public repo whose protection differs from
 the fleet standard; admins can still bypass.
+
+## D-007 · 2026-12-24 · Assets-only Worker instead of Cloudflare Pages — *draft, awaiting Evan*
+Chose an assets-only Worker (`wrangler.jsonc`, `assets.directory = ./site`, no script) deployed by
+Workers Builds, with the custom domain as a `custom_domain` route. Rejected Cloudflare Pages
+(D-001/D-002's host), which Cloudflare is steering new projects away from. Why: the supported path
+going forward, same zone, still Git-driven with preview versions. Cost: the deploy now lives in a
+config file and a pinned `wrangler` dev dependency, `/index.html` redirects with 307 rather than
+308, and Web Analytics may need the manual snippet rather than a one-click toggle. Supersedes the
+host in D-001 and the mechanism in D-002; D-002's "merging is publishing" still holds.
