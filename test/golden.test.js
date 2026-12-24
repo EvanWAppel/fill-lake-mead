@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { loadPage, shown } from "./harness.js";
+import { loadPage, normalize, shown } from "./harness.js";
 import { SCENARIOS, TIMES } from "./scenarios.js";
 
 const FILE = new URL("golden.json", import.meta.url);
@@ -37,7 +37,7 @@ async function record() {
       h.render(t);
       return { t, shown: shown(page) };
     });
-    out[name] = { S: h.S, computed: compute(h), screens };
+    out[name] = normalize(JSON.parse(JSON.stringify({ S: h.S, computed: compute(h), screens })));
   }
   return out;
 }
@@ -48,5 +48,5 @@ test("page output matches the golden master", async () => {
   assert.ok(existsSync(FILE), "no golden.json yet; record it with UPDATE_GOLDEN=1 npm test");
   const want = JSON.parse(readFileSync(FILE, "utf8"));
   assert.deepEqual(Object.keys(now), Object.keys(want));
-  for (const name of Object.keys(want)) assert.deepEqual(JSON.parse(JSON.stringify(now[name])), want[name], name);
+  for (const name of Object.keys(want)) assert.deepEqual(now[name], want[name], name);
 });

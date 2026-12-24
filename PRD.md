@@ -51,8 +51,8 @@ behaving exactly as it does now, with tests, CI, and launch hygiene around it.
 ## Acceptance
 
 - `npm test`, `npm run lint`, `npm run typecheck` pass locally and in CI.
-- The golden master matches the pre-extraction snapshot exactly, on the pinned Node version
-  (number formatting via `toLocaleString` depends on Node/ICU).
+- The golden master matches the pre-extraction snapshot to 12 significant digits (D-010), locally
+  and on CI, on the pinned Node version (formatting via `toLocaleString` depends on Node/ICU).
 - `curl -sI https://fill-lake-mead.evanappel.me/` returns 200 with the `_headers` values;
   `/model.js` and `/terrain.js` serve (`/index.html` 307-redirects to `/` on Workers static
   assets, by design).

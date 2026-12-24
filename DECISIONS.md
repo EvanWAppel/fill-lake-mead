@@ -58,3 +58,11 @@ command, `npx wrangler preview`, succeeds. Rejected setting the dashboard's prev
 kept running `wrangler preview`. Why: config in the repo beats a dashboard field we can't verify.
 Cost: PR previews ride an open-beta feature; preview URLs are branch-named Previews rather than
 version URLs.
+
+## D-010 · 2026-12-24 · Golden master compares at 12 significant digits — confirmed by Evan 2026-12-24
+Chose to normalize every number in the snapshot (computed values and decimals inside recorded
+strings) to 12 significant digits. Rejected recording and comparing on CI only, and tolerance on
+computed values alone. Why: macOS and the Linux CI runner, both x64 on Node 26.15.0, disagree
+around the 17th digit in `Math.pow`/`Math.log`, so a bit-exact golden passes only where it was
+recorded. Any real behavior change moves numbers far more than 1e-12. Amends D-004's "exact match";
+re-recorded output equals the old golden after normalization.
