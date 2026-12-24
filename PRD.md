@@ -48,7 +48,9 @@ behaving exactly as it does now, with tests, CI, and launch hygiene around it.
 ## Acceptance
 
 - `npm test`, `npm run lint`, `npm run typecheck` pass locally and in CI.
-- The golden master matches the pre-extraction snapshot byte for byte.
-- `curl -sI https://fill-lake-mead.evanappel.me` returns 200 with the `_headers` values;
-  `index.html`, `model.js`, and `terrain.js` all serve.
+- The golden master matches the pre-extraction snapshot exactly, on the pinned Node version
+  (number formatting via `toLocaleString` depends on Node/ICU).
+- `curl -sI https://fill-lake-mead.evanappel.me/` returns 200 with the `_headers` values;
+  `/model.js` and `/terrain.js` serve (`/index.html` 308-redirects to `/` on Pages, by design).
+- On the Pages preview, the CSP neither breaks the page nor blocks the analytics beacon.
 - Linked from evanappel.me.

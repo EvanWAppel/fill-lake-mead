@@ -10,7 +10,8 @@ cost: first Pages project in the fleet, and `project.toml`'s `host` enum has no 
 ## D-002 · 2026-12-23 · Deploy via Git integration, not wrangler — *draft, awaiting Evan*
 Chose auto-deploy on merge to `main` with PR previews. Rejected `wrangler pages deploy`. Why: no
 Cloudflare token on disk and previews for free; cost: deploys happen on merge, so merging *is*
-publishing, and CI must gate it.
+publishing, and CI must gate it. With `enforce_admins: false`, an admin push to `main` skips CI and
+deploys directly; accepted as the escape hatch.
 
 ## D-003 · 2026-12-23 · Node-only toolchain, deviating from pytest/uv/ruff/ty — *draft, awaiting Evan*
 Chose node:test + ESLint + `tsc --checkJs`, no Python in the repo. Rejected pytest site checks
@@ -27,3 +28,9 @@ behavior-preserving. Cost: the snapshot proves sameness, not correctness.
 Chose a public repo with MIT for code; terrain data noted as USGS/3DEP-derived. Rejected private
 (the original `project.toml` value). Why: portfolio-visible source. Cost: everything in the repo,
 including CLAUDE.md/VOICE.md, is public.
+
+## D-006 · 2026-12-23 · Require CI as a status check on `main` — *draft, awaiting Evan*
+Chose to add the CI workflow as a required status check, departing from the standard protection
+(`required_status_checks: null`). Rejected advisory-only CI. Why: merging to `main` deploys
+(D-002), so a red build must not merge. Cost: the one public repo whose protection differs from
+the fleet standard; admins can still bypass.

@@ -9,5 +9,5 @@
      (same Cloudflare account as the zone, so it creates the CNAME itself).
   4. Project → Metrics → enable **Web Analytics**.
   5. Tell me the `*.pages.dev` URL so I can curl it. No token or key involved, so the personal-key guardrail doesn't apply.
-- [ ] 🟡 **Confirm the DECISIONS.md drafts D-001 to D-005.** Read them, then edit or delete each
+- [ ] 🟡 **Confirm the DECISIONS.md drafts D-001 to D-006.** Read them, then edit or delete each
   "*draft, awaiting Evan*" tag in `DECISIONS.md` (or tell me which to change).
