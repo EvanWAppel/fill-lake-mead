@@ -6,15 +6,15 @@ group = "portfolio/interactive"
 kind = "site"
 status = "active"
 repo = "EvanWAppel/fill-lake-mead"
-visibility = "private"
-on_site = false
+visibility = "public"            # public since 2026-12-23; branch protection + required CI check
+on_site = false                   # card + screenshot on enki feat/interactives (unpushed commit 0147fa0); flip when live
 verified = true
 
 [deploy]
-host = "none"
-services = []
-domain = ""
-origin_urls_closed = "n/a"
+host = "cloudflare-workers"       # assets-only Worker (wrangler.jsonc, D-007); deployed by Workers Builds from main
+services = ["fill-lake-mead"]     # Worker name
+domain = "fill-lake-mead.evanappel.me"
+origin_urls_closed = false        # fill-lake-mead.appelew.workers.dev stays on for previews (workers_dev, D-009)
 
 [auth]
 scheme = "none"
@@ -25,7 +25,7 @@ target = "none"
 db = "none"
 
 [demo]
-status = "none"
+status = "none"                   # n/a: the whole site is public, no accounts
 url = ""
 path = ""
 
