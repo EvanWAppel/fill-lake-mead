@@ -61,8 +61,8 @@ lay new code over it, and any line that doesn't match shows. If you change the m
 re-record it with `UPDATE_GOLDEN=1 npm test` and review the diff.
 
 The site is an assets-only Cloudflare Worker (`wrangler.jsonc`) that serves `site/`. Workers Builds
-deploys every merge to `main`, so merging is publishing. Other branches upload preview versions
-(once the non-production deploy command is `npx wrangler versions upload`; see `BLOCKED.md`).
+deploys every merge to `main`, so merging is publishing. Every other branch gets a preview URL
+(Workers Previews, enabled by the `previews` block in `wrangler.jsonc`).
 Anything placed in `site/` is published.
 
 ## License and data
