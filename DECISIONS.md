@@ -43,3 +43,10 @@ going forward, same zone, still Git-driven with preview versions. Cost: the depl
 config file and a pinned `wrangler` dev dependency, `/index.html` redirects with 307 rather than
 308, and Web Analytics may need the manual snippet rather than a one-click toggle. Supersedes the
 host in D-001 and the mechanism in D-002; D-002's "merging is publishing" still holds.
+
+## D-008 · 2026-12-24 · Type model.js with JSDoc comments — confirmed by Evan 2026-12-24
+Chose JSDoc annotations on the verbatim model code so `tsc --checkJs` passes under `strict`.
+Rejected a looser tsconfig for `site/` and `@ts-nocheck`. Why: real type coverage on the code that
+matters most, and comments can't change behavior (the golden master confirms). Cost: comment noise
+in terse code; `any` on the mixed-type data rows, `got`, and `record`'s return (undefined past
+REC's one-year end, which HRS never reaches); two `([])` casts.

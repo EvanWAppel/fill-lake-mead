@@ -6,18 +6,18 @@ const site = new URL("../site/", import.meta.url);
 
 const pageHtml = () => readFileSync(new URL("index.html", site), "utf8");
 
-/** Text of the page's own inline script (the one <script> without a src). */
+/** Text of the page's own inline module script. */
 export function pageScript() {
   const html = pageHtml();
-  const blocks = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
-  if (blocks.length !== 1) throw new Error(`expected one inline script, found ${blocks.length}`);
+  const blocks = [...html.matchAll(/<script type="module">([\s\S]*?)<\/script>/g)];
+  if (blocks.length !== 1) throw new Error(`expected one inline module script, found ${blocks.length}`);
   return blocks[0][1];
 }
 
 // The script is one `{ … }` block, so its names are invisible from outside.
 // Expose the ones the tests drive, just before the block's closing brace.
-const HOOK =
-  ";globalThis.__h={get S(){return S},set S(v){S=v},model,events,verdict,pipe,caught,sum,win,need,sync,render};";
+// S is imported from model.js, so tests change it in place rather than reassigning it.
+const HOOK = ";globalThis.__h={get S(){return S},model,events,verdict,pipe,caught,sum,win,need,sync,render};";
 
 /** @param {string} src */
 function expose(src) {
@@ -94,8 +94,8 @@ function fakeDom() {
   return { els, panels, links, document };
 }
 
-/** Load terrain.js and the page script into a fresh sandbox. */
-export function loadPage() {
+/** Load terrain.js, then the page's module script (and the model.js it imports), into a fresh sandbox. */
+export async function loadPage() {
   const { els, panels, links, document } = fakeDom();
   // Images never fire onload, so the map layers stay unloaded and drawMap stops early.
   class Image {}
@@ -114,16 +114,23 @@ export function loadPage() {
   const ctx = vm.createContext(sandbox);
   /** @type {any} */ (sandbox).window = ctx;
   vm.runInContext(readFileSync(new URL("terrain.js", site), "utf8"), ctx, { filename: "terrain.js" });
-  vm.runInContext(expose(pageScript()), ctx, { filename: "index.html" });
+  const page = new vm.SourceTextModule(expose(pageScript()), { context: ctx, identifier: "index.html" });
+  await page.link((/** @type {string} */ spec) => {
+    if (spec !== "./model.js") throw new Error(`page imports ${spec}, which the harness doesn't load`);
+    const src = readFileSync(new URL("model.js", site), "utf8");
+    return new vm.SourceTextModule(src, { context: ctx, identifier: "model.js" });
+  });
+  await page.evaluate();
   /** @type {any} */
   const h = /** @type {any} */ (ctx).__h;
+  if (!h) throw new Error("page script ran but the test hook was not installed");
   return { h, els, panels, links };
 }
 
 /**
  * Everything the page has written into its elements (keyed by id, sorted), which mode
  * panels are hidden, and which tab link is current.
- * @param {ReturnType<typeof loadPage>} page
+ * @param {Awaited<ReturnType<typeof loadPage>>} page
  */
 export function shown({ els, panels, links }) {
   /** @type {Record<string, object>} */
