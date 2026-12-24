@@ -27,7 +27,7 @@ Deadline: live by Sun 2026-12-27. Groups run in order; within a group, linear un
   arithmetic.
   *Done 2026-12-24:* golden master passes byte-for-byte through the module path; `model.js` is
   JSDoc-typed (D-008) and covered by ESLint and tsc; `test/model.test.js` runs it standalone.
-- [~] **T-A04** GitHub Actions CI (lint + typecheck + test) on PRs, Node pinned to `.nvmrc`; add it
+- [x] **T-A04** GitHub Actions CI (lint + typecheck + test) on PRs, Node pinned to `.nvmrc`; add it
   as a required status check (deviates from standard protection; see D-006).
 
 ## B — Launch hygiene (disjoint files; parallel-eligible, run linear given size)
