@@ -6,7 +6,7 @@ Lake Mead is about 27% full: 7.11 of 26.12 million acre-feet, and roughly 19 mil
 short. This page asks a simple question with an absurd answer. What would it take to fill it
 back up?
 
-Think of the lake as a bathtub with the plug pulled for twenty years. The white ring on the
+Think of the lake as a bathtub with the plug pulled. The white ring on the
 canyon walls is the waterline it used to keep. You get three faucets to choose from, and every
 one of them has a bill attached.
 
@@ -36,8 +36,9 @@ is part of the answer, not a disclaimer, so read it.
 
 ## Run it locally
 
-The page is static: one HTML file and one data file, no build step. Serve the `site/` folder over
-HTTP. Opening the file directly won't work once the page loads its model as a module.
+The page is static, with no build step: `index.html`, the model in `model.js`, and the baked
+terrain in `terrain.js`. Serve the `site/` folder over HTTP. Opening `index.html` straight from
+disk won't work, because browsers block module imports from `file://`.
 
 ```sh
 python3 -m http.server -d site 8000   # then open http://localhost:8000
@@ -60,11 +61,12 @@ lay new code over it, and any line that doesn't match shows. If you change the m
 re-record it with `UPDATE_GOLDEN=1 npm test` and review the diff.
 
 The site is an assets-only Cloudflare Worker (`wrangler.jsonc`) that serves `site/`. Workers Builds
-deploys every merge to `main`, so merging is publishing. Other branches upload preview versions.
+deploys every merge to `main`, so merging is publishing. Other branches upload preview versions
+(once the non-production deploy command is `npx wrangler versions upload`; see `BLOCKED.md`).
 Anything placed in `site/` is published.
 
 ## License and data
 
 The code is MIT; see `LICENSE`. `site/terrain.js` is derived from public-domain USGS 3DEP
-elevation data. The figures cited on the page belong to their sources, which are linked in its
+elevation data, fetched through the Terrain Tiles dataset on AWS that the page's Sources cite. The figures cited on the page belong to their sources, which are linked in its
 Sources section and keep their own terms.
