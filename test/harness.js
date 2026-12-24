@@ -152,3 +152,20 @@ export function shown({ els, panels, links }) {
   }
   return out;
 }
+
+// Platform math libraries disagree around the 17th significant digit (macOS vs the Linux CI
+// runner, same Node). Round every number, including decimals inside recorded strings, to 12.
+const SIG = 12;
+const round = (/** @type {number} */ x) => Number(x.toPrecision(SIG));
+
+/**
+ * @param {any} v
+ * @returns {any}
+ */
+export function normalize(v) {
+  if (typeof v === "number") return Number.isFinite(v) ? round(v) : v;
+  if (typeof v === "string") return v.replace(/-?\d*\.\d+(?:e[-+]?\d+)?/g, (m) => String(round(Number(m))));
+  if (Array.isArray(v)) return v.map(normalize);
+  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, normalize(x)]));
+  return v;
+}

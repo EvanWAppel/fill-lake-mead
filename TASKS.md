@@ -46,6 +46,8 @@ Deadline: live by Sun 2026-12-27. Groups run in order; within a group, linear un
   - `img-src 'self' data: blob:` (terrain images load via `new Image`; likely data URIs, unconfirmed)
   - `connect-src 'self' https://cloudflareinsights.com`
   Verify on a Workers preview URL: headers present, page renders, analytics beacon not blocked.
+  The beacon is injected only on the custom domain, so its CSP check is manual: DevTools console
+  on production after merge.
 - [ ] **T-B03** `LICENSE` (MIT) + README rewrite, Professional register.
 - [x] **T-B04** `scripts/smoke.sh`: post-deploy curl checks against a URL (preview or prod). Check
   `/` (Workers static assets 307-redirect `/index.html` to `/`), `/model.js`, `/terrain.js`, and the `_headers` values.

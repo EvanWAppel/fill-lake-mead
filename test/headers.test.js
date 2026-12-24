@@ -12,12 +12,17 @@ function parse() {
   for (const line of text.split("\n")) {
     if (!line.trim() || line.trim().startsWith("#")) continue;
     if (!/^\s/.test(line)) {
+      // Cloudflare merges repeated blocks for the same path, so we do too.
       path = line.trim();
-      rules[path] = {};
+      rules[path] ??= {};
       continue;
     }
     const i = line.indexOf(":");
-    rules[path][line.slice(0, i).trim().toLowerCase()] = line.slice(i + 1).trim();
+    if (i <= 0 || !path) throw new Error(`bad _headers line: ${JSON.stringify(line)}`);
+    const name = line.slice(0, i).trim().toLowerCase();
+    const value = line.slice(i + 1).trim();
+    // Duplicate headers are joined with a comma, as Cloudflare does.
+    rules[path][name] = rules[path][name] ? `${rules[path][name]}, ${value}` : value;
   }
   return rules;
 }
@@ -64,6 +69,7 @@ test("terrain.js gets a moderate cache, not immutable (its name isn't fingerprin
 });
 
 test("index.html and model.js keep the default revalidation, so they can't drift apart", () => {
-  for (const path of ["/", "/index.html", "/model.js"]) assert.equal(rules[path], undefined, path);
+  // Any rule other than /* and /terrain.js could match them (e.g. /*.js), so allow only those two.
+  assert.deepEqual(Object.keys(rules).sort(), ["/*", "/terrain.js"]);
   assert.equal(all["cache-control"], undefined);
 });
