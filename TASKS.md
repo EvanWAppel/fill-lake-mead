@@ -6,11 +6,11 @@ Deadline: live by Sun 2026-12-27. Groups run in order; within a group, linear un
 
 ## A — Foundation (linear; each step depends on the last)
 
-- [ ] **T-A01** Node toolchain: `package.json` (`npm install -D eslint typescript`), `eslint.config.js`,
+- [x] **T-A01** Node toolchain: `package.json` (`npm install -D eslint typescript`), `eslint.config.js`,
   `tsconfig.json` (`checkJs`, `noEmit`), scripts `test` / `lint` / `typecheck`, prek hooks. Pin the
   Node version (`.nvmrc` + `engines`). Known gap: ESLint/tsc don't cover the DOM code left inline in
   `index.html`.
-- [ ] **T-A02** Golden master: a node test loads the *current* inline script in a `vm` sandbox
+- [~] **T-A02** Golden master: a node test loads the *current* inline script in a `vm` sandbox
   (real `terrain.js`), records `model()` / `events()` / `pipe()` / flood outputs over an input grid
   to `test/golden.json`. The script is one `{ … }` block, so its `const`/`let` names are unreachable:
   the harness rewrites the source text in memory (inject `globalThis.__h={model,events,pipe,S,…}`
