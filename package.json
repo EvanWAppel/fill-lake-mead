@@ -1,0 +1,20 @@
+{
+  "name": "fill-lake-mead",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "26.15.0"
+  },
+  "scripts": {
+    "test": "node --test",
+    "lint": "eslint .",
+    "typecheck": "tsc -p ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "typescript": "^7.1.2"
+  }
+}

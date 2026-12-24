@@ -1,0 +1,18 @@
+repos:
+  - repo: local
+    hooks:
+      - id: lint
+        name: eslint
+        entry: npm run -s lint
+        language: system
+        pass_filenames: false
+      - id: typecheck
+        name: tsc --checkJs
+        entry: npm run -s typecheck
+        language: system
+        pass_filenames: false
+      - id: test
+        name: node --test
+        entry: npm test --silent
+        language: system
+        pass_filenames: false
