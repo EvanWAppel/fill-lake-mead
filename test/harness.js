@@ -4,9 +4,11 @@ import vm from "node:vm";
 
 const site = new URL("../site/", import.meta.url);
 
-/** Text of the page's own inline script (the last <script> without a src). */
+const pageHtml = () => readFileSync(new URL("index.html", site), "utf8");
+
+/** Text of the page's own inline script (the one <script> without a src). */
 export function pageScript() {
-  const html = readFileSync(new URL("index.html", site), "utf8");
+  const html = pageHtml();
   const blocks = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
   if (blocks.length !== 1) throw new Error(`expected one inline script, found ${blocks.length}`);
   return blocks[0][1];
@@ -19,20 +21,44 @@ const HOOK =
 
 /** @param {string} src */
 function expose(src) {
+  if (!src.trimEnd().endsWith("}")) throw new Error("inline script no longer ends with its wrapping block's }");
   const end = src.lastIndexOf("}");
-  if (end < 0) throw new Error("inline script has no closing brace");
   return src.slice(0, end) + HOOK + src.slice(end);
 }
 
 function fakeDom() {
   /** @type {Map<string, any>} */
   const els = new Map();
+  // The mode panels and tab links sync() toggles via querySelectorAll, in page order.
+  const html = pageHtml();
+  const panels = [...html.matchAll(/<[a-z]+ [^>]*data-m="([a-z]+)"[^>]*>/g)].map(([tag, m]) => ({
+    dataset: { m },
+    hidden: /\shidden[\s>]/.test(tag),
+  }));
+  const nav = html.match(/<nav[\s\S]*?<\/nav>/)?.[0] ?? "";
+  const links = [...nav.matchAll(/href="(#[a-z]+)"/g)].map(([, hash]) => ({
+    hash,
+    attrs: /** @type {Record<string, string>} */ ({}),
+    setAttribute(/** @type {string} */ k, /** @type {string} */ v) {
+      this.attrs[k] = String(v);
+    },
+  }));
+  if (!panels.length || !links.length) throw new Error("no data-m panels or nav links found in index.html");
   const make = (/** @type {string} */ id) => ({
     id,
     innerHTML: "",
     textContent: "",
     value: "",
-    checked: false,
+    _checked: false,
+    // Radio groups: area (a-*) and power (p-*). Checking one unchecks the rest, as in a browser.
+    get checked() {
+      return this._checked;
+    },
+    set checked(v) {
+      const group = this.id.match(/^(a|p)-/)?.[0];
+      if (v && group) for (const [k, e] of els) if (k !== this.id && k.startsWith(group)) e._checked = false;
+      this._checked = !!v;
+    },
     hidden: false,
     attrs: /** @type {Record<string, string>} */ ({}),
     width: 0,
@@ -59,14 +85,18 @@ function fakeDom() {
       return els.get(id);
     },
     createElement: () => make(""),
-    querySelectorAll: () => [],
+    querySelectorAll(/** @type {string} */ sel) {
+      if (sel === "[data-m]") return panels;
+      if (sel === "nav a") return links;
+      throw new Error(`querySelectorAll(${sel}) is not faked`);
+    },
   };
-  return { els, document };
+  return { els, panels, links, document };
 }
 
 /** Load terrain.js and the page script into a fresh sandbox. */
 export function loadPage() {
-  const { els, document } = fakeDom();
+  const { els, panels, links, document } = fakeDom();
   // Images never fire onload, so the map layers stay unloaded and drawMap stops early.
   class Image {}
   const sandbox = {
@@ -87,16 +117,30 @@ export function loadPage() {
   vm.runInContext(expose(pageScript()), ctx, { filename: "index.html" });
   /** @type {any} */
   const h = /** @type {any} */ (ctx).__h;
-  return { h, els };
+  return { h, els, panels, links };
 }
 
-/** Everything the page has written into its elements, keyed by id, sorted. */
-export function shown(/** @type {Map<string, any>} */ els) {
+/**
+ * Everything the page has written into its elements (keyed by id, sorted), which mode
+ * panels are hidden, and which tab link is current.
+ * @param {ReturnType<typeof loadPage>} page
+ */
+export function shown({ els, panels, links }) {
   /** @type {Record<string, object>} */
-  const out = {};
+  const out = {
+    "[data-m]": panels.map((p) => `${p.dataset.m}:${p.hidden ? "hidden" : "shown"}`),
+    "nav a": links.map((l) => `${l.hash}:${l.attrs["aria-current"]}`),
+  };
   for (const id of [...els.keys()].sort()) {
     const e = els.get(id);
-    const v = { innerHTML: e.innerHTML, textContent: e.textContent, value: e.value, checked: e.checked, attrs: e.attrs };
+    const v = {
+      innerHTML: e.innerHTML,
+      textContent: e.textContent,
+      value: e.value,
+      checked: e.checked,
+      hidden: e.hidden,
+      attrs: e.attrs,
+    };
     out[id] = JSON.parse(JSON.stringify(v));
   }
   return out;

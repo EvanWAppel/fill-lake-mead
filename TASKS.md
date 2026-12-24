@@ -20,6 +20,11 @@ Deadline: live by Sun 2026-12-27. Groups run in order; within a group, linear un
   `index.html` imports it. Golden master must match exactly, run through the module path (the
   `type="module"` page script, not only `model.js`). Module scripts are strict mode: implicit
   globals or sloppy-mode constructs will throw, so the test must exercise the converted script.
+  Harness plan: match `<script type="module">`, load it with `vm.SourceTextModule` (add
+  `--experimental-vm-modules` to the `test` script), link `./model.js` as a real module in the same
+  context, and expose names through the hook without reassigning imported bindings (`S` stays a
+  page-local `let`). The golden is bit-exact on floats: move expressions verbatim, don't reorder
+  arithmetic.
 - [ ] **T-A04** GitHub Actions CI (lint + typecheck + test) on PRs, Node pinned to `.nvmrc`; add it
   as a required status check (deviates from standard protection; see D-006).
 

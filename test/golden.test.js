@@ -25,16 +25,17 @@ function compute(h) {
 }
 
 function record() {
-  const { h, els } = loadPage();
-  const base = structuredClone(h.S);
   /** @type {Record<string, any>} */
   const out = {};
   for (const [name, over] of SCENARIOS) {
-    h.S = { ...base, ...over };
+    // A fresh page per scenario, so nothing one leaves behind can mask another.
+    const page = loadPage();
+    const { h } = page;
+    h.S = { ...h.S, ...over };
     h.sync();
     const screens = TIMES.map((t) => {
       h.render(t);
-      return { t, shown: shown(els) };
+      return { t, shown: shown(page) };
     });
     out[name] = { S: h.S, computed: compute(h), screens };
   }
