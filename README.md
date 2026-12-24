@@ -53,6 +53,7 @@ npm install
 npm test           # node --test, including the golden master
 npm run lint       # ESLint
 npm run typecheck  # tsc --checkJs
+npm run smoke -- https://fill-lake-mead.evanappel.me   # post-deploy curl checks
 ```
 
 The **golden master** (`test/golden.test.js`) records what the page computes and shows across 24
