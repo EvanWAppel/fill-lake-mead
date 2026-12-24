@@ -43,3 +43,18 @@ going forward, same zone, still Git-driven with preview versions. Cost: the depl
 config file and a pinned `wrangler` dev dependency, `/index.html` redirects with 307 rather than
 308, and Web Analytics may need the manual snippet rather than a one-click toggle. Supersedes the
 host in D-001 and the mechanism in D-002; D-002's "merging is publishing" still holds.
+
+## D-008 · 2026-12-24 · Type model.js with JSDoc comments — confirmed by Evan 2026-12-24
+Chose JSDoc annotations on the verbatim model code so `tsc --checkJs` passes under `strict`.
+Rejected a looser tsconfig for `site/` and `@ts-nocheck`. Why: real type coverage on the code that
+matters most, and comments can't change behavior (the golden master confirms). Cost: comment noise
+in terse code; `any` on the mixed-type data rows, `got`, and `record`'s return (undefined past
+REC's one-year end, which HRS never reaches); two `([])` casts.
+
+## D-009 · 2026-12-24 · Use Workers Previews (open beta) for PR builds — *draft, awaiting Evan*
+Chose an empty `previews` block in `wrangler.jsonc` so Workers Builds' default non-production
+command, `npx wrangler preview`, succeeds. Rejected setting the dashboard's preview command to
+`npx wrangler versions upload` (D-007's plan): three saved attempts never reached the builds, which
+kept running `wrangler preview`. Why: config in the repo beats a dashboard field we can't verify.
+Cost: PR previews ride an open-beta feature; preview URLs are branch-named Previews rather than
+version URLs.

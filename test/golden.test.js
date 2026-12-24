@@ -24,14 +24,14 @@ function compute(h) {
   return { need: h.need(), model: at, events: h.events(), verdict: h.verdict(h.model(1)) };
 }
 
-function record() {
+async function record() {
   /** @type {Record<string, any>} */
   const out = {};
   for (const [name, over] of SCENARIOS) {
     // A fresh page per scenario, so nothing one leaves behind can mask another.
-    const page = loadPage();
+    const page = await loadPage();
     const { h } = page;
-    h.S = { ...h.S, ...over };
+    Object.assign(h.S, over);
     h.sync();
     const screens = TIMES.map((t) => {
       h.render(t);
@@ -42,8 +42,8 @@ function record() {
   return out;
 }
 
-test("page output matches the golden master", () => {
-  const now = record();
+test("page output matches the golden master", async () => {
+  const now = await record();
   if (process.env.UPDATE_GOLDEN) writeFileSync(FILE, JSON.stringify(now, null, 1) + "\n");
   assert.ok(existsSync(FILE), "no golden.json yet; record it with UPDATE_GOLDEN=1 npm test");
   const want = JSON.parse(readFileSync(FILE, "utf8"));

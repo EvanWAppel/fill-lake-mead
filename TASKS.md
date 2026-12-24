@@ -16,7 +16,7 @@ Deadline: live by Sun 2026-12-27. Groups run in order; within a group, linear un
   the harness rewrites the source text in memory (inject `globalThis.__h={model,events,pipe,S,…}`
   before the closing brace; `index.html` on disk untouched) and stubs the DOM the top level touches
   (`document.getElementById`, `addEventListener`, `Image`, canvas). Evan eyeballs the snapshot once.
-- [ ] **T-A03** Extract pure math to `site/model.js` (ESM, no DOM; `TERRAIN` passed in).
+- [x] **T-A03** Extract pure math to `site/model.js` (ESM, no DOM; `TERRAIN` passed in).
   `index.html` imports it. Golden master must match exactly, run through the module path (the
   `type="module"` page script, not only `model.js`). Module scripts are strict mode: implicit
   globals or sloppy-mode constructs will throw, so the test must exercise the converted script.
@@ -25,6 +25,8 @@ Deadline: live by Sun 2026-12-27. Groups run in order; within a group, linear un
   context, and expose names through the hook without reassigning imported bindings (`S` stays a
   page-local `let`). The golden is bit-exact on floats: move expressions verbatim, don't reorder
   arithmetic.
+  *Done 2026-12-24:* golden master passes byte-for-byte through the module path; `model.js` is
+  JSDoc-typed (D-008) and covered by ESLint and tsc; `test/model.test.js` runs it standalone.
 - [ ] **T-A04** GitHub Actions CI (lint + typecheck + test) on PRs, Node pinned to `.nvmrc`; add it
   as a required status check (deviates from standard protection; see D-006).
 

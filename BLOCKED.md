@@ -16,3 +16,4 @@
   5. Tell me the `*.workers.dev` URL so I can curl it. No API token or paid key is involved, so the
      personal-key guardrail doesn't apply.
 - [ ] 🟡 **Confirm DECISIONS.md D-007** (Worker instead of Pages): edit or remove its "*draft, awaiting Evan*" tag.
+- [ ] 🟡 **Confirm DECISIONS.md D-009** (PR previews via the beta `wrangler preview`, config-side): edit or remove its "*draft, awaiting Evan*" tag.
