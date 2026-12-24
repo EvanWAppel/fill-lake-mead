@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Must match the Worker's name in the Cloudflare dashboard, or Workers Builds fails.
+  "name": "fill-lake-mead",
+  "compatibility_date": "2026-12-24",
+  // Assets only: no Worker script. Cloudflare serves site/ and applies site/_headers.
+  "assets": {
+    "directory": "./site"
+  },
+  // Creates the DNS record in the evanappel.me zone on first deploy.
+  "routes": [{ "pattern": "fill-lake-mead.evanappel.me", "custom_domain": true }],
+  // Keep the *.workers.dev URL and per-version preview URLs for smoke checks before production.
+  "workers_dev": true,
+  "preview_urls": true
+}

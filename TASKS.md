@@ -10,7 +10,7 @@ Deadline: live by Sun 2026-12-27. Groups run in order; within a group, linear un
   `tsconfig.json` (`checkJs`, `noEmit`), scripts `test` / `lint` / `typecheck`, prek hooks. Pin the
   Node version (`.nvmrc` + `engines`). Known gap: ESLint/tsc don't cover the DOM code left inline in
   `index.html`.
-- [~] **T-A02** Golden master: a node test loads the *current* inline script in a `vm` sandbox
+- [x] **T-A02** Golden master: a node test loads the *current* inline script in a `vm` sandbox
   (real `terrain.js`), records `model()` / `events()` / `pipe()` / flood outputs over an input grid
   to `test/golden.json`. The script is one `{ … }` block, so its `const`/`let` names are unreachable:
   the harness rewrites the source text in memory (inject `globalThis.__h={model,events,pipe,S,…}`
@@ -36,21 +36,23 @@ Deadline: live by Sun 2026-12-27. Groups run in order; within a group, linear un
   moderate cache on `terrain.js` (no `immutable`; filename isn't fingerprinted). Test parses it.
   The CSP must allow what the page actually uses:
   - `script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com` (inline page script
-    remains; Pages injects the analytics beacon at the edge, so it never appears in source)
+    remains; the analytics beacon is either edge-injected or a snippet, from this origin either way)
   - `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com` (`<style>`, `style=""`, and
     `innerHTML` inline styles)
   - `font-src https://fonts.gstatic.com`
   - `img-src 'self' data: blob:` (terrain images load via `new Image`; likely data URIs, unconfirmed)
   - `connect-src 'self' https://cloudflareinsights.com`
-  Verify on the Pages preview: headers present, page renders, analytics beacon not blocked.
+  Verify on a Workers preview URL: headers present, page renders, analytics beacon not blocked.
 - [ ] **T-B03** `LICENSE` (MIT) + README rewrite, Professional register.
 - [ ] **T-B04** `scripts/smoke.sh`: post-deploy curl checks against a URL (preview or prod). Check
-  `/` (Pages 308-redirects `/index.html` to `/`), `/model.js`, `/terrain.js`, and the `_headers` values.
+  `/` (Workers static assets 307-redirect `/index.html` to `/`), `/model.js`, `/terrain.js`, and the `_headers` values.
 
 ## C — Launch (Evan-gated steps in BLOCKED.md)
 
-- [ ] **T-C01** Cloudflare Pages project connected to the repo, custom domain, analytics toggle. *(Evan)*
-- [ ] **T-C02** Run smoke checks against the Pages preview, then production.
+- [x] **T-C00** `wrangler.jsonc`: assets-only Worker serving `site/`, custom domain route; `wrangler`
+  pinned as a dev dependency; config test.
+- [ ] **T-C01** Connect the repo with Workers Builds, confirm the custom domain, set up Web Analytics. *(Evan)*
+- [ ] **T-C02** Run smoke checks against a Workers preview URL, then production.
 - [ ] **T-C03** One approved browser screenshot → enki portfolio card PR.
 - [ ] **T-C04** Update `project.toml`: `visibility = "public"` (repo went public 2026-12-23, branch
   protection applied), deploy/demo fields; refresh the domain atlas.
