@@ -48,7 +48,8 @@ Deadline: live by Sun 2026-12-27. Groups run in order; within a group, linear un
   Verify on a Workers preview URL: headers present, page renders, analytics beacon not blocked.
   The beacon is injected only on the custom domain, so its CSP check is manual: DevTools console
   on production after merge.
-- [ ] **T-B03** `LICENSE` (MIT) + README rewrite, Professional register.
+  Don't use `Cache-Control: no-transform`: it stops Cloudflare injecting the analytics beacon.
+- [x] **T-B03** `LICENSE` (MIT) + README rewrite, Professional register.
 - [x] **T-B04** `scripts/smoke.sh`: post-deploy curl checks against a URL (preview or prod). Check
   `/` (Workers static assets 307-redirect `/index.html` to `/`), `/model.js`, `/terrain.js`, and the `_headers` values.
 
@@ -56,7 +57,9 @@ Deadline: live by Sun 2026-12-27. Groups run in order; within a group, linear un
 
 - [x] **T-C00** `wrangler.jsonc`: assets-only Worker serving `site/`, custom domain route; `wrangler`
   pinned as a dev dependency; config test.
-- [ ] **T-C01** Connect the repo with Workers Builds, confirm the custom domain, set up Web Analytics. *(Evan)*
+- [x] **T-C01** Connect the repo with Workers Builds, confirm the custom domain, set up Web Analytics. *(Evan,
+  2026-12-24.)* Verified by curl: custom domain serves `/` 200, `/index.html` 307 → `/`; the zone's
+  automatic Web Analytics injects the beacon on HTML requests.
 - [ ] **T-C02** Run smoke checks against a Workers preview URL, then production.
 - [ ] **T-C03** One approved browser screenshot → enki portfolio card PR, and `og:image` +
   `twitter:card` `summary_large_image` on this page.
