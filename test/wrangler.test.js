@@ -23,3 +23,7 @@ test("custom domain is fill-lake-mead.evanappel.me", () => {
 test("compatibility date is set", () => {
   assert.match(cfg.compatibility_date, /^\d{4}-\d{2}-\d{2}$/);
 });
+
+test("has a previews block, which Workers Builds' default preview command requires", () => {
+  assert.deepEqual(cfg.previews, {});
+});

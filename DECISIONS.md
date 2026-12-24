@@ -50,3 +50,11 @@ Rejected a looser tsconfig for `site/` and `@ts-nocheck`. Why: real type coverag
 matters most, and comments can't change behavior (the golden master confirms). Cost: comment noise
 in terse code; `any` on the mixed-type data rows, `got`, and `record`'s return (undefined past
 REC's one-year end, which HRS never reaches); two `([])` casts.
+
+## D-009 · 2026-12-24 · Use Workers Previews (open beta) for PR builds — *draft, awaiting Evan*
+Chose an empty `previews` block in `wrangler.jsonc` so Workers Builds' default non-production
+command, `npx wrangler preview`, succeeds. Rejected setting the dashboard's preview command to
+`npx wrangler versions upload` (D-007's plan): three saved attempts never reached the builds, which
+kept running `wrangler preview`. Why: config in the repo beats a dashboard field we can't verify.
+Cost: PR previews ride an open-beta feature; preview URLs are branch-named Previews rather than
+version URLs.

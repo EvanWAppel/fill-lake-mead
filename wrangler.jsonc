@@ -11,5 +11,8 @@
   "routes": [{ "pattern": "fill-lake-mead.evanappel.me", "custom_domain": true }],
   // Keep the *.workers.dev URL and per-version preview URLs for smoke checks before production.
   "workers_dev": true,
-  "preview_urls": true
+  "preview_urls": true,
+  // Workers Builds runs `npx wrangler preview` (open beta) on non-main branches; it needs this
+  // block, even empty. Assets and compatibility settings stay at the top level. See D-009.
+  "previews": {}
 }
