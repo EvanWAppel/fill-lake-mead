@@ -61,7 +61,7 @@ Deadline: live by Sun 2026-12-27. Groups run in order; within a group, linear un
   2026-12-24.)* Verified by curl: custom domain serves `/` 200, `/index.html` 307 → `/`; the zone's
   automatic Web Analytics injects the beacon on HTML requests.
 - [ ] **T-C02** Run smoke checks against a Workers preview URL, then production.
-- [ ] **T-C03** One approved browser screenshot → enki portfolio card PR, and `og:image` +
+- [~] **T-C03** One approved browser screenshot → enki portfolio card PR, and `og:image` +
   `twitter:card` `summary_large_image` on this page.
 - [ ] **T-C04** Update `project.toml`: `visibility = "public"` (repo went public 2026-12-23, branch
   protection applied), deploy/demo fields; refresh the domain atlas.

@@ -36,3 +36,13 @@ test("loads scripts only from this site, and styles only from Google Fonts", () 
 test("every Sources link is https", () => {
   for (const [, href] of html.matchAll(/<a[^>]* href="([^"#][^"]*)"/g)) assert.ok(href.startsWith("https://"), href);
 });
+
+test("social card image: large card, absolute URL, file present at 1200×630", () => {
+  assert.equal(meta("twitter:card"), "summary_large_image");
+  assert.equal(meta("og:image"), "https://fill-lake-mead.evanappel.me/og.png");
+  assert.equal(meta("og:image:width"), "1200");
+  assert.equal(meta("og:image:height"), "630");
+  assert.ok(meta("og:image:alt"));
+  const png = readFileSync(new URL("og.png", site));
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
+});
