@@ -8,7 +8,8 @@
   "scripts": {
     "test": "node --experimental-vm-modules --test test/*.test.js",
     "lint": "eslint .",
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p .",
+    "smoke": "scripts/smoke.sh"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

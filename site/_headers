@@ -1,0 +1,12 @@
+# Cloudflare applies these to the static assets. Tested by test/headers.test.js.
+# 'unsafe-inline': the page's own script and styles are inline. The cloudflareinsights origins are
+# the Web Analytics beacon, injected at the edge. Images are data: URIs baked into terrain.js.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# Not fingerprinted, so no immutable; an hour bounds how stale it can get.
+/terrain.js
+  Cache-Control: public, max-age=3600
