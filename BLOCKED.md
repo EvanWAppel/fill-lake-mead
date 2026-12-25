@@ -1,19 +1,8 @@
 # BLOCKED — what I need from Evan
 
-- [ ] 🔴 **Connect the repo to a Cloudflare Worker (T-C01).** Do this *after* PRs #2 and the Workers
-  config PR merge: the first build deploys `main`, which needs `wrangler.jsonc` on it.
-  1. https://dash.cloudflare.com → **Workers & Pages** → **Create application** → **Import a
-     repository** → GitHub → authorize the Cloudflare app for `EvanWAppel/fill-lake-mead` only.
-  2. Name it exactly **`fill-lake-mead`** (must match `name` in `wrangler.jsonc`, or builds fail).
-     Production branch `main`; root directory `/`; **build command empty**; deploy command
-     `npx wrangler deploy`; non-production branch deploy command `npx wrangler versions upload`
-     (both are the defaults). No environment variables or tokens.
-  3. Save and deploy. The deploy itself creates `fill-lake-mead.evanappel.me` from the config's
-     `custom_domain` route; check it under the Worker → **Settings → Domains & Routes**.
-  4. **Web Analytics:** dashboard → **Analytics & Logs → Web Analytics → Add a site** → hostname
-     `fill-lake-mead.evanappel.me`. If it offers **automatic setup** (the hostname is proxied), take
-     it. If it only offers a JS snippet, paste me the snippet; its token is public, not a secret.
-  5. Tell me the `*.workers.dev` URL so I can curl it. No API token or paid key is involved, so the
-     personal-key guardrail doesn't apply.
-- [ ] 🟡 **Confirm DECISIONS.md D-007** (Worker instead of Pages): edit or remove its "*draft, awaiting Evan*" tag.
-- [ ] 🟡 **Confirm DECISIONS.md D-009** (PR previews via the beta `wrangler preview`, config-side): edit or remove its "*draft, awaiting Evan*" tag.
+- [ ] 🟡 [sec] **Give fill-lake-mead its own Workers Builds API token.** Builds currently use the
+  "reactor-sim build token", so revoking or rescoping it for reactor-sim breaks this site's deploys,
+  and the reverse. Cloudflare dashboard → Workers & Pages → `fill-lake-mead` → Settings → Build →
+  **API token** → create a new token (Workers Builds offers a scoped one) named
+  "fill-lake-mead build token" → save → retry a build to confirm. Not a paid or personal key and
+  never exposed to visitors; this is isolation, not exposure.

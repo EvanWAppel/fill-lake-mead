@@ -35,7 +35,7 @@ Chose to add the CI workflow as a required status check, departing from the stan
 (D-002), so a red build must not merge. Cost: the one public repo whose protection differs from
 the fleet standard; admins can still bypass.
 
-## D-007 · 2026-12-24 · Assets-only Worker instead of Cloudflare Pages — *draft, awaiting Evan*
+## D-007 · 2026-12-24 · Assets-only Worker instead of Cloudflare Pages — confirmed by Evan 2026-12-24
 Chose an assets-only Worker (`wrangler.jsonc`, `assets.directory = ./site`, no script) deployed by
 Workers Builds, with the custom domain as a `custom_domain` route. Rejected Cloudflare Pages
 (D-001/D-002's host), which Cloudflare is steering new projects away from. Why: the supported path
@@ -51,7 +51,7 @@ matters most, and comments can't change behavior (the golden master confirms). C
 in terse code; `any` on the mixed-type data rows, `got`, and `record`'s return (undefined past
 REC's one-year end, which HRS never reaches); two `([])` casts.
 
-## D-009 · 2026-12-24 · Use Workers Previews (open beta) for PR builds — *draft, awaiting Evan*
+## D-009 · 2026-12-24 · Use Workers Previews (open beta) for PR builds — confirmed by Evan 2026-12-24
 Chose an empty `previews` block in `wrangler.jsonc` so Workers Builds' default non-production
 command, `npx wrangler preview`, succeeds. Rejected setting the dashboard's preview command to
 `npx wrangler versions upload` (D-007's plan): three saved attempts never reached the builds, which
