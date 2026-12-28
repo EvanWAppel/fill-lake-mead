@@ -46,3 +46,14 @@ test("social card image: large card, absolute URL, file present at 1200×630", (
   const png = readFileSync(new URL("og.png", site));
   assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
 });
+
+test("every scene color the CSS recolors is one the script still draws", () => {
+  const css = html.slice(html.indexOf("<style>"), html.indexOf("</style>"));
+  const script = html.slice(html.indexOf('<script type="module">'));
+  const keyed = [...css.matchAll(/\.scenes \[(fill|stroke)="(#[0-9a-f]+)"\]/g)];
+  assert.ok(keyed.length, "no .scenes recolor selectors found");
+  for (const [, attr, hex] of keyed) {
+    const drawn = script.includes(`${attr}="${hex}"`) || (attr === "fill" && script.includes(`'${hex}'`));
+    assert.ok(drawn, `.scenes [${attr}="${hex}"] matches nothing the script draws`);
+  }
+});

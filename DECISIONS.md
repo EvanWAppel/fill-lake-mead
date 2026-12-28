@@ -66,3 +66,13 @@ computed values alone. Why: macOS and the Linux CI runner, both x64 on Node 26.1
 around the 17th digit in `Math.pow`/`Math.log`, so a bit-exact golden passes only where it was
 recorded. Any real behavior change moves numbers far more than 1e-12. Amends D-004's "exact match";
 re-recorded output equals the old golden after normalization.
+
+## D-011 · 2026-12-25 · Art Deco / WPA-poster redesign, recolored from CSS only — confirmed by Evan 2026-12-25
+Chose a WPA travel-poster visual system (banded dusk sky, sunburst rays, Big Shoulders display
+face, gold double rules, film grain) because Hoover Dam is an Art Deco monument. Rejected an
+editorial data-journalism look and a technical instrument-panel look. Scene SVGs are recolored by
+CSS attribute selectors keyed on the script's original hex values (a CSS rule beats an SVG `fill`
+attribute), not by editing the script. Why: the inline script stays byte-identical, so the golden
+master still proves no behavior changed. Cost: changing a color in the script silently drops its
+CSS override; the selectors read as a lookup table rather than named tokens. Amends the PRD's
+"no changes to UX" for launch: copy, model and behavior are still unchanged.
